@@ -146,7 +146,7 @@ function index() {
   <li data-reveal style="--d:160ms"><strong>4,8</strong><span>von 5 · 11 Google-Bewertungen</span></li>
   <li data-reveal style="--d:240ms"><strong data-dur="600" data-count="${C.zahlen.awards}">${C.zahlen.awards}</strong><span>Auszeichnungen</span></li></ul></section>
 
-<nav class="qk" aria-label="Schnell zu den häufigsten Fragen"><p class="k" data-reveal>Schnell zur Antwort</p><ul data-reveal>${[['Was kostet ein Onlineshop?', 0], ['Shopware oder Shopify?', 1], ['Shop umziehen?', 2], ['Förderung?', 3]].map(([t, i]) => `<li><a href="#fragen" data-q="${i}">${esc(t)}</a></li>`).join('')}</ul></nav>
+<nav class="qk" aria-label="Schnell zu den häufigsten Fragen"><p class="k" data-reveal>Butter bei die Fische</p><ul data-reveal>${[['Was kostet ein Onlineshop?', 0], ['Shopware oder Shopify?', 1], ['Shop umziehen?', 2], ['Gibt’s Fördergeld?', 3]].map(([t, i]) => `<li><a href="#fragen" data-q="${i}">${esc(t)}</a></li>`).join('')}</ul></nav>
 
 <div class="mqs" role="group" aria-label="Marken, für die wir arbeiten"><p class="k mk">Diese Marken arbeiten mit uns.</p><p class="sr-only">${marken.join(', ')}</p><p class="mq a" aria-hidden="true"><span class="mq-t" data-mq="-1">${row(marken.slice(0, 9))}</span></p><p class="mq b" aria-hidden="true"><span class="mq-t" data-mq="1">${row(marken.slice(9))}</span></p></div>
 
