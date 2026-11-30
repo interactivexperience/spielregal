@@ -400,7 +400,7 @@
   const cu = document.createElement('div'); cu.className = 'sv-cur'; cu.setAttribute('aria-hidden', 'true'); document.body.appendChild(cu);
   addEventListener('pointermove', e => { cu.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; }, { passive: true });
   cards.forEach(c => { const a = c.querySelector('.more'); if (!a) return; c.classList.add('sv-click');
-    c.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || innerWidth < 901) return; cu.innerHTML = '<span></span>'; cu.firstChild.textContent = a.textContent.trim(); cu.classList.add('on'); });
+    c.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || innerWidth < 901) return; cu.innerHTML = '<span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; cu.classList.add('on'); });
     c.addEventListener('pointerleave', () => cu.classList.remove('on'));
     c.addEventListener('click', e => { if (e.target.closest('a')) return; a.click(); }); });
 })();
