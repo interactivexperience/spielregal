@@ -420,3 +420,10 @@
   new IntersectionObserver(es => { b.classList.toggle('hide', es[0].isIntersecting); }, { rootMargin: '0px 0px -30% 0px' }).observe(k);
 })();
 
+
+/* Leistungen Variante B: Bahn öffnen per Klick oder Tastatur, die offene wird breit */
+(() => {
+  const r = document.querySelector('[data-lb]'); if (!r) return;
+  const ps = [...r.querySelectorAll('.lv-p')];
+  ps.forEach((p, i) => p.querySelector('.lv-h').addEventListener('click', () => { ps.forEach((q, j) => { q.classList.toggle('on', i === j); q.querySelector('.lv-h').setAttribute('aria-expanded', String(i === j)); }); }));
+})();
