@@ -1338,3 +1338,42 @@ html[data-motion=off] .gk::before{animation:none!important}
 #zusammen .trio span{flex:none}
 /* Referenzen: drei Cases passen genau in die Inhaltsbreite, Button endet mit dem dritten Case */
 @media(min-width:861px){.zs-tr{--zg:clamp(12px,2vw,24px);gap:var(--zg)}.zs-cd{flex-basis:calc((min(1280px,100vw - 2*var(--g)) - 2*var(--zg))/3)!important}}
+/* Stimmen im Stil der Pillen-Seite (K14): orange Fläche, schwarze Schrift, links Headline + Bewertung, rechts Zitat + nummerierte Auswahl */
+#stimmen.vs-o{background:var(--o)!important;color:#000!important;padding-block:clamp(4rem,12vh,8rem)!important}
+#stimmen.vs-o::before,#stimmen.vs-o::after,#stimmen.vs-o .vq-w::before{display:none!important}
+#stimmen .vs-x{display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+#stimmen .vs-h h2{color:#000!important;max-width:9ch;margin:0 0 2.2rem}
+#stimmen .vs-r{display:flex;flex-direction:column;gap:.4rem;align-items:flex-start}
+#stimmen .vs-r b{font:800 var(--t-h3)/1 var(--hf)!important;letter-spacing:-.05em;font-size:clamp(3.4rem,6.2vw,5.6rem)!important;color:#000}
+#stimmen .vs-r span{font-size:var(--t-s);color:rgba(0,0,0,.75)}
+#stimmen .vs-r a{margin-top:1.2rem;display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1.5px solid #000;color:#000;text-decoration:none;font:700 var(--t-k)/1 var(--bf);letter-spacing:.1em;text-transform:uppercase;transition:background .3s,color .3s}
+#stimmen .vs-r a:hover{background:#000;color:var(--o)}
+#stimmen.vs-o .vs-g{display:grid!important;grid-template-columns:1fr!important;gap:2.4rem!important;margin:0!important}
+#stimmen.vs-o .vq-w{order:0!important;width:100%!important;text-align:left!important;min-height:16rem;display:grid;margin:0!important}
+#stimmen.vs-o .vq{padding:0!important;display:grid;gap:1.4rem;align-content:start}
+#stimmen.vs-o .vq blockquote{color:#000!important;font-weight:700!important;text-wrap:pretty}
+#stimmen.vs-o .vq figcaption{display:grid;gap:.15rem;margin:0;color:#000!important;font-size:var(--t-p)!important}
+#stimmen.vs-o .vq figcaption b{color:#000!important;font-weight:700}#stimmen.vs-o .vq figcaption span{color:rgba(0,0,0,.7);font-size:var(--t-s)}
+#stimmen.vs-o .vn{order:1!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;border-top:2px solid #000;overflow:visible!important;padding:0!important}
+#stimmen.vs-o .vn button{display:grid!important;grid-template-columns:auto 1fr;gap:.2rem .7rem;align-items:start;padding:1.1rem 1rem 0 0!important;border:0!important;border-radius:0!important;background:none!important;color:#000!important;opacity:.5;position:relative;text-align:left;cursor:pointer;transition:opacity .3s;min-height:0}
+#stimmen.vs-o .vn button:hover,#stimmen.vs-o .vn button[aria-selected=true]{opacity:1}
+#stimmen.vs-o .vn button>i{position:absolute!important;left:0;right:0;top:-4px;height:6px;width:auto!important;background:#000!important;transform:scaleX(0);transform-origin:0 50%;border-radius:0!important;margin:0!important}
+#stimmen.vs-o .vn button[aria-selected=true]>i{transform:scaleX(1)}
+html[data-motion=on] #stimmen.vs-o .vn button[aria-selected=true]>i{animation:vbar var(--dur,6500ms) linear both}
+@keyframes vbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#stimmen.vs-o .vn-n{font:700 var(--t-k)/1.5 var(--bf);letter-spacing:.1em}
+#stimmen.vs-o .vn b{display:block;font:700 var(--t-p)/1.3 var(--bf)!important;color:#000!important;transform:none!important}
+#stimmen.vs-o .vn em{display:block;font-style:normal;font-size:var(--t-s)!important;color:rgba(0,0,0,.7)!important}
+#stimmen.vs-o .vn img{display:none!important}
+@media(max-width:860px){#stimmen .vs-x{grid-template-columns:1fr}#stimmen.vs-o .vn{grid-template-columns:1fr!important}#stimmen.vs-o .vn button{padding-bottom:.9rem!important}}
+#stimmen.vs-o .vn{width:100%!important;max-width:none!important;justify-self:stretch!important;margin:0!important;height:auto!important}
+#stimmen.vs-o .vn button{width:auto!important;height:auto!important;flex:none!important}
+#stimmen.vs-o .vn button>span{display:block!important;width:auto!important;position:static!important;opacity:1!important;clip:auto!important;overflow:visible!important;white-space:normal!important}
+#stimmen.vs-o .vn b{width:auto!important;height:auto!important}
+#stimmen.vs-o .vn button{grid-template-columns:auto 1fr!important}
+#stimmen.vs-o .vn button>span{clip-path:none!important;clip:auto!important;height:auto!important;margin:0!important}
+#stimmen.vs-o .vn button>i{display:block!important}
+#stimmen.vs-o .vn::before,#stimmen.vs-o .vn::after,#stimmen.vs-o .vn button::before,#stimmen.vs-o .vn button::after{display:none!important}#stimmen.vs-o .vn button>i{top:-4px!important;bottom:auto!important;height:6px!important}
+#stimmen .vs-x>*{min-width:0}#stimmen.vs-o .vs-g>*{min-width:0}
+@media(max-width:860px){#stimmen.vs-o .vn{grid-auto-flow:row!important;grid-template-columns:1fr!important;overflow:visible!important}#stimmen.vs-o .vq-w{min-height:0}#stimmen .vs-h h2{max-width:none}}
+#stimmen.vs-o .vn i::after{display:none!important}
