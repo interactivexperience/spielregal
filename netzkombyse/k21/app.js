@@ -380,6 +380,8 @@
   const up = () => { d = false; vp.classList.remove('dn'); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   vp.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
   vp.addEventListener('dragstart', e => e.preventDefault());
+  if (bar) { let bd = false; const at = e => { const r = bar.getBoundingClientRect(); t = cl((e.clientX - r.left) / r.width, 0, 1) * max; };
+    bar.addEventListener('pointerdown', e => { bd = true; bar.setPointerCapture(e.pointerId); at(e); }); bar.addEventListener('pointermove', e => { if (bd) at(e); }); bar.addEventListener('pointerup', () => { bd = false; }); }
   vp.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { e.preventDefault(); t = cl(t + (e.deltaX || e.deltaY), 0, max); } }, { passive: false });
   cds.forEach((c, i) => c.querySelector('a').addEventListener('focus', () => { const r = c.offsetLeft - parseFloat(getComputedStyle(vp).paddingLeft); t = cl(r, 0, max); }));
   const cu = document.createElement('div'); cu.className = 'zs-cur'; cu.textContent = 'Ziehen'; cu.setAttribute('aria-hidden', 'true'); document.body.appendChild(cu);
@@ -420,23 +422,23 @@
   new IntersectionObserver(es => { b.classList.toggle('hide', es[0].isIntersecting); }, { rootMargin: '0px 0px -30% 0px' }).observe(k);
 })();
 
-/* Team-Karussell: alle Bilder in einer Reihe, das aktive ist groß und steht in der Mitte; Klick, Pfeile, Tastatur, Wischen */
+/* Team: aktives Bild links fest (Überblendung), Text daneben, alle Köpfe als ruhige Reihe; Klick, Pfeile, Tastatur, Wischen */
 (() => {
   const w = document.querySelector('[data-tc]'); if (!w) return;
-  const vp = w.querySelector('.tc-vp'), tr = w.querySelector('.tc-tr'), it = [...tr.children], tx = [...w.querySelectorAll('.tc-t')], num = w.querySelector('.tc-n');
+  const st = w.querySelector('.tc-st'), sl = [...st.children], it = [...w.querySelectorAll('.tc-i')], tx = [...w.querySelectorAll('.tc-t')], num = w.querySelector('.tc-n');
   const N = it.length; let cur = 0;
-  const probe = (cls) => { const li = document.createElement('li'); li.className = cls; li.style.cssText = 'position:absolute;visibility:hidden;transition:none'; tr.appendChild(li); const v = li.getBoundingClientRect().width; li.remove(); return v; };
-  let wi = 0, wa = 0, gap = 0;
-  const measure = () => { wi = probe('tc-i'); wa = probe('tc-i on'); gap = parseFloat(getComputedStyle(tr).columnGap) || 0; };
-  const place = () => { if (matchMedia("(min-width:761px)").matches) { tr.style.transform = ""; return; } const x = vp.clientWidth / 2 - (cur * (wi + gap) + wa / 2); tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; };
-  const go = (i, f) => { cur = (i + N) % N; it.forEach((li, j) => { li.classList.toggle('on', j === cur); li.firstElementChild.setAttribute('aria-current', String(j === cur)); }); tx.forEach((t, j) => t.classList.toggle('on', j === cur)); num.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'); place(); if (f) it[cur].firstElementChild.focus({ preventScroll: true }); };
-  it.forEach((li, i) => li.firstElementChild.addEventListener('click', () => { if (!moved) go(i); }));
+  const go = (i, f) => { cur = (i + N) % N;
+    it.forEach((li, j) => { li.classList.toggle('on', j === cur); li.firstElementChild.setAttribute('aria-current', String(j === cur)); });
+    sl.forEach((im, j) => im.classList.toggle('on', j === cur)); tx.forEach((t, j) => t.classList.toggle('on', j === cur));
+    num.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+    const li = it[cur], tr = li.parentElement; if (tr.scrollWidth > tr.clientWidth) tr.scrollTo({ left: li.offsetLeft - (tr.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' });
+    if (f) li.firstElementChild.focus({ preventScroll: true }); };
+  it.forEach((li, i) => li.firstElementChild.addEventListener('click', () => go(i)));
   w.querySelectorAll('.tc-b').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.d)));
   w.addEventListener('keydown', e => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); go(cur + k, true); } });
-  let x0 = null, moved = false;
-  vp.addEventListener('pointerdown', e => { x0 = e.clientX; moved = false; });
-  addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { moved = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(() => { moved = false; }, 50); } });
-  addEventListener('resize', () => { measure(); place(); }); measure(); go(0);
-  addEventListener('load', () => { measure(); place(); });
+  let x0 = null;
+  st.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); });
+  go(0);
 })();
 

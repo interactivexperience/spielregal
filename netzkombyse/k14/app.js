@@ -126,3 +126,10 @@
     img.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sc.toFixed(3)})`; });
   fit(); addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit); addEventListener('load', fit);
 })();
+
+/* Leistungen nach Vorlage: drei Bahnen, eine offen und breit, die anderen schmal mit senkrechtem Wort */
+(() => {
+  const r = document.querySelector('[data-lb]'); if (!r) return;
+  const ps = [...r.querySelectorAll('.lv-p')];
+  ps.forEach((p, i) => p.querySelector('.lv-h').addEventListener('click', () => { ps.forEach((q, j) => { q.classList.toggle('on', i === j); q.querySelector('.lv-h').setAttribute('aria-expanded', String(i === j)); }); }));
+})();
