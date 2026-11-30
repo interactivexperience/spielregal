@@ -131,5 +131,9 @@
 (() => {
   const r = document.querySelector('[data-lb]'); if (!r) return;
   const ps = [...r.querySelectorAll('.lv-p')];
-  ps.forEach((p, i) => p.querySelector('.lv-h').addEventListener('click', () => { ps.forEach((q, j) => { q.classList.toggle('on', i === j); q.querySelector('.lv-h').setAttribute('aria-expanded', String(i === j)); }); }));
+  const open = i => ps.forEach((q, j) => { q.classList.toggle('on', i === j); q.querySelector('.lv-h').setAttribute('aria-expanded', String(i === j)); });
+  ps.forEach((p, i) => p.querySelector('.lv-h').addEventListener('click', () => open(i)));
+  /* Hover öffnet die Bahn (Maus, Desktop), mit kurzer Verzögerung gegen Flackern beim Überfahren */
+  const hov = matchMedia('(hover:hover) and (pointer:fine) and (min-width:861px)'); let tm;
+  ps.forEach((p, i) => { p.addEventListener('pointerenter', () => { if (!hov.matches) return; clearTimeout(tm); tm = setTimeout(() => open(i), 140); }); p.addEventListener('pointerleave', () => clearTimeout(tm)); });
 })();
