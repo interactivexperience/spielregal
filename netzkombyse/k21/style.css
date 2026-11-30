@@ -1206,3 +1206,53 @@ html[data-motion=off] .qk a::before{transition:none}
 .gk::before{background:radial-gradient(closest-side,rgba(255,120,50,.6),rgba(190,60,20,.28) 52%,transparent 86%)!important;filter:blur(40px)!important}
 .gk img{filter:contrast(1.08) saturate(1.02)!important}
 .tq-r button{background:radial-gradient(90% 70% at 50% 60%,rgba(255,120,50,.2),#0b0b0b 75%)!important}
+
+/* Team als Karussell: alle Bilder in einer Reihe, das aktive groß mit Lichtschein in der Mitte, Text darunter */
+#menschen h2.tm-h{max-width:none}
+.tc{margin-top:clamp(1.6rem,4vh,2.6rem)}
+.tc-vp{overflow:hidden;margin-inline:calc(var(--g) * -1);touch-action:pan-y}
+.tc-tr{display:flex;align-items:flex-end;column-gap:clamp(10px,1.2vw,18px);list-style:none;margin:0;padding:clamp(1rem,3vh,2rem) 0 0;transition:transform .8s var(--ease);will-change:transform}
+.tc-i{flex:0 0 auto;width:clamp(6.5rem,10vw,9.5rem);transition:width .8s var(--ease)}
+.tc-i.on{width:clamp(15rem,28vw,25rem)}
+.tc-i button{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.tc-im{position:relative;display:block;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:radial-gradient(90% 70% at 50% 62%,rgba(255,120,50,.16),#0c0c0c 72%);transition:background .8s}
+.tc-i.on .tc-im{background:radial-gradient(70% 58% at 50% 50%,rgba(255,120,50,.55),rgba(190,60,20,.2) 55%,#0c0c0c 85%)}
+.tc-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) brightness(.7);transition:filter .6s,scale .8s var(--ease)}
+.tc-i:last-child .tc-im img{object-fit:contain;padding:16%;box-sizing:border-box}
+.tc-i button:hover img{filter:grayscale(.3) brightness(.9)}
+.tc-i.on .tc-im img{filter:none}
+.tc-i button:focus-visible{outline:2px solid var(--o);outline-offset:4px;border-radius:12px}
+.tc-ft{display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:start;margin-top:clamp(1.4rem,3vh,2rem)}
+.tc-tx{display:grid}
+.tc-t{grid-area:1/1;opacity:0;visibility:hidden;transform:translate3d(0,10px,0);transition:opacity .4s,visibility .4s,transform .5s var(--ease)}
+.tc-t.on{opacity:1;visibility:visible;transform:none;transition-delay:.15s}
+.tc-t h3{font:800 clamp(1.8rem,3.4vw,2.8rem)/1 var(--hf);letter-spacing:-.04em;margin:0}
+.tc-t .tq-d{max-width:38rem}
+.tc-nav{display:flex;align-items:center;gap:.6rem}
+.tc-n{font:500 .74rem var(--bf);letter-spacing:.14em;color:var(--soft);margin-right:.6rem}
+.tc-b{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:none;color:#fff;display:grid;place-items:center;cursor:pointer;transition:border-color .3s,background .3s,color .3s}
+.tc-b:hover{border-color:var(--o);background:var(--o);color:#000}
+.tc-b:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+@media(max-width:760px){.tc-i{width:5.2rem}.tc-i.on{width:14rem}.tc-ft{grid-template-columns:1fr}.tc-nav{order:-1}}
+html[data-motion=off] .tc-tr,html[data-motion=off] .tc-i{transition:none}
+
+/* Leistungen: graue Grundlinie unten (darauf läuft die orange Linie), Satz in Weiß wie der Titel */
+@media(min-width:901px){.sv{border-bottom:1px solid var(--line)!important}.svc::after{bottom:-1px!important}}
+.svc>p{color:#fff!important}
+
+/* Drei Sätze in „Zusammen“ ohne Umbruch */
+.sun .trio>span{white-space:nowrap}
+@media(min-width:761px){.sun .trio{font-size:clamp(1.1rem,1.75vw,1.9rem)!important}}
+
+/* Kundenstimmen: ruhiger Wechsel (alte Stimme blendet erst aus, dann kommt die neue) und ein weicher oranger Schein hinter dem Zitat */
+.vq{transition:opacity .35s ease,visibility .35s,transform .35s ease!important;transform:translate3d(0,-6px,0)}
+.vq.on{transform:none;transition:opacity .7s .35s ease,visibility 0s .35s,transform .9s .35s var(--ease)!important}
+html[data-motion=on] .vq.on blockquote,html[data-motion=on] .vq.on figcaption{animation:none!important}
+.vq:not(.on){transform:translate3d(0,12px,0)}
+#stimmen{position:relative;overflow:hidden}
+.vq-w::before{content:"";position:absolute;z-index:0;left:50%;top:50%;width:min(70rem,120%);aspect-ratio:1.8;translate:-50% -45%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,120,50,.32),rgba(190,60,20,.14) 50%,transparent 80%);filter:blur(30px);pointer-events:none;animation:vglow 9s ease-in-out infinite alternate}
+@keyframes vglow{to{scale:1.08;opacity:.8}}
+html[data-motion=off] .vq-w::before{animation:none}
+/* Team-Karussell Desktop: alle Bilder in einer Zeile, aktives vergrößert */
+@media(min-width:761px){.tc-vp{margin-inline:0}.tc-tr{--a:clamp(15rem,27vw,23rem);column-gap:14px;transform:none!important}.tc-i{width:calc((100% - var(--a) - 112px) / 8)}.tc-i.on{width:var(--a)}}
+#menschen .two>h2.tm-h{grid-column:1/-1}

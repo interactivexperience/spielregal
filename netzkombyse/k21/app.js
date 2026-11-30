@@ -16,7 +16,7 @@
     if (el.dataset.wf) return null; el.dataset.wf = '1';
     const keep = /E-Commerce|Unternehmensentwicklung|Möwen/;
     const walk = node => { [...node.childNodes].forEach(n => {
-      if (n.nodeType === 3) { const parts = n.textContent.split(/(\s+)/); const frag = document.createDocumentFragment();
+      if (n.nodeType === 3) { const parts = n.textContent.split(/([ \t\n\r]+)/); const frag = document.createDocumentFragment();
         parts.forEach(t => { if (!t) return; if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
           const s = document.createElement('span'); s.className = 'lw' + (keep.test(t) && el.hasAttribute('data-lit') ? ' hl' : ''); s.textContent = t; frag.appendChild(s); });
         n.replaceWith(frag);
@@ -44,7 +44,7 @@
   /* ---------- Aufbau im Apple-Stil: Blöcke sind an die Scroll-Position gekoppelt ----------
      Bilder, Karten, Listen, Knöpfe blenden beim Hereinscrollen ein, gleiten hoch und wachsen leicht auf Endgröße,
      beim Zurückscrollen wieder zurück. Der Hero ist sofort sichtbar. */
-  const SCRUB = '.mq,.kc,.zs-g,.svc,.crew,.trio,.vq,.rate,.awc,.tq-st,.tq-r,.acc>li,.kst li,.ctas,.cl li,.gk,.facts li,.all,.qk,.sv-hot,.hero .micro,.gwrap';
+  const SCRUB = '.mq,.kc,.zs-g,.svc,.crew,.trio,.vq,.rate,.awc,.tc,.acc>li,.kst li,.ctas,.cl li,.gk,.facts li,.all,.qk,.sv-hot,.hero .micro,.gwrap';
   const scr = [];
   $$(SCRUB).forEach(el => { if (el.closest('header,.sbar')) return; if (scr.some(x => x.el.contains(el))) return;
     el.removeAttribute('data-reveal'); const up = el.parentElement && el.parentElement.closest('[data-reveal]'); if (up && !up.matches('.tsl')) up.removeAttribute('data-reveal');
@@ -420,4 +420,23 @@
   new IntersectionObserver(es => { b.classList.toggle('hide', es[0].isIntersecting); }, { rootMargin: '0px 0px -30% 0px' }).observe(k);
 })();
 
+/* Team-Karussell: alle Bilder in einer Reihe, das aktive ist groß und steht in der Mitte; Klick, Pfeile, Tastatur, Wischen */
+(() => {
+  const w = document.querySelector('[data-tc]'); if (!w) return;
+  const vp = w.querySelector('.tc-vp'), tr = w.querySelector('.tc-tr'), it = [...tr.children], tx = [...w.querySelectorAll('.tc-t')], num = w.querySelector('.tc-n');
+  const N = it.length; let cur = 0;
+  const probe = (cls) => { const li = document.createElement('li'); li.className = cls; li.style.cssText = 'position:absolute;visibility:hidden;transition:none'; tr.appendChild(li); const v = li.getBoundingClientRect().width; li.remove(); return v; };
+  let wi = 0, wa = 0, gap = 0;
+  const measure = () => { wi = probe('tc-i'); wa = probe('tc-i on'); gap = parseFloat(getComputedStyle(tr).columnGap) || 0; };
+  const place = () => { if (matchMedia("(min-width:761px)").matches) { tr.style.transform = ""; return; } const x = vp.clientWidth / 2 - (cur * (wi + gap) + wa / 2); tr.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; };
+  const go = (i, f) => { cur = (i + N) % N; it.forEach((li, j) => { li.classList.toggle('on', j === cur); li.firstElementChild.setAttribute('aria-current', String(j === cur)); }); tx.forEach((t, j) => t.classList.toggle('on', j === cur)); num.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'); place(); if (f) it[cur].firstElementChild.focus({ preventScroll: true }); };
+  it.forEach((li, i) => li.firstElementChild.addEventListener('click', () => { if (!moved) go(i); }));
+  w.querySelectorAll('.tc-b').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.d)));
+  w.addEventListener('keydown', e => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); go(cur + k, true); } });
+  let x0 = null, moved = false;
+  vp.addEventListener('pointerdown', e => { x0 = e.clientX; moved = false; });
+  addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { moved = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(() => { moved = false; }, 50); } });
+  addEventListener('resize', () => { measure(); place(); }); measure(); go(0);
+  addEventListener('load', () => { measure(); place(); });
+})();
 
