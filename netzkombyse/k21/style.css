@@ -1377,3 +1377,33 @@ html[data-motion=on] #stimmen.vs-o .vn button[aria-selected=true]>i{animation:vb
 #stimmen .vs-x>*{min-width:0}#stimmen.vs-o .vs-g>*{min-width:0}
 @media(max-width:860px){#stimmen.vs-o .vn{grid-auto-flow:row!important;grid-template-columns:1fr!important;overflow:visible!important}#stimmen.vs-o .vq-w{min-height:0}#stimmen .vs-h h2{max-width:none}}
 #stimmen.vs-o .vn i::after{display:none!important}
+#kontakt .ctx{align-self:start!important;padding:clamp(1.4rem,4vh,2.4rem) 0 0!important}#kontakt .ctx .cl{margin-top:0!important}
+/* Burger-Menü: Sidebar als Overlay von rechts, orange, plakativ, linker Rand als laufende Welle */
+.bm{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;display:grid;place-items:center;margin-left:.5rem;transition:background .3s,border-color .3s}
+.bm:hover{background:var(--o);border-color:var(--o)}
+.bm i{position:absolute;left:14px;right:14px;height:2px;border-radius:2px;background:#fff;transition:transform .45s var(--ease),background .3s}
+.bm i:first-child{transform:translateY(-4px)}.bm i:last-child{transform:translateY(4px);left:20px}
+.bm:hover i{background:#000}.bm:hover i:last-child{left:14px}
+.sb-bg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .5s}
+.sb{position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(460px,88vw);background:var(--o);color:#000;transform:translateX(calc(100% + 60px));transition:transform .7s cubic-bezier(.7,0,.2,1);visibility:hidden}
+.sb-open .sb{transform:none;visibility:visible}.sb-open .sb-bg{opacity:1;pointer-events:auto}
+.sb-w{position:absolute;top:0;bottom:0;left:-38px;width:40px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='120' viewBox='0 0 40 120'%3E%3Cpath d='M40 0H22C6 20 6 40 22 60S38 100 22 120H40Z' fill='%23FF5A14'/%3E%3C/svg%3E") 0 0/40px 120px repeat-y}
+html[data-motion=on] .sb-open .sb-w{animation:sbw 3.2s linear infinite}
+@keyframes sbw{to{background-position:0 120px}}
+.sb-i{height:100%;overflow:auto;padding:clamp(1.2rem,3vh,2rem) clamp(1.4rem,3vw,2.4rem) 2rem clamp(1.6rem,3vw,2.6rem);display:flex;flex-direction:column;gap:clamp(1.4rem,3.5vh,2.4rem)}
+.sb-x{align-self:flex-end;position:relative;width:48px;height:48px;border-radius:50%;border:1.5px solid #000;background:none;cursor:pointer;flex:none;transition:background .3s}
+.sb-x:hover{background:#000}.sb-x:hover i{background:var(--o)}
+.sb-x i{position:absolute;left:13px;right:13px;top:50%;height:2px;margin-top:-1px;background:#000;transform:rotate(45deg)}.sb-x i:last-child{transform:rotate(-45deg)}
+.sb-n{display:grid;gap:.1rem}
+.sb-n a{display:block;font:800 clamp(2.2rem,5vh,3.4rem)/1.02 var(--hf);letter-spacing:-.045em;color:#000;text-decoration:none;transition:transform .45s var(--ease),color .3s}
+.sb-n a:hover,.sb-n a:focus-visible{color:#fff;transform:translateX(10px)}
+.sb-g{display:grid;gap:.35rem;border-top:1.5px solid rgba(0,0,0,.85);padding-top:1rem}
+.sb-g p{font:600 var(--t-k)/1 var(--bf);letter-spacing:.14em;text-transform:uppercase;margin:0 0 .3rem;color:rgba(0,0,0,.7)}
+.sb-g a{color:#000;text-decoration:none;font:600 var(--t-p)/1.4 var(--bf)}.sb-g a:hover{text-decoration:underline}
+.sb-f{margin-top:auto;display:flex;gap:1.2rem;font-size:var(--t-s)}.sb-f a{color:rgba(0,0,0,.75);text-decoration:none}.sb-f a:hover{color:#000}
+.sb-n a,.sb-g,.sb-f{opacity:0;transform:translateX(40px);transition:opacity .5s,transform .6s var(--ease)}
+.sb-open .sb-n a,.sb-open .sb-g,.sb-open .sb-f{opacity:1;transform:none;transition-delay:calc(.25s + var(--d,0) * 60ms)}
+.sb-n a:nth-child(2){--d:1}.sb-n a:nth-child(3){--d:2}.sb-n a:nth-child(4){--d:3}.sb-n a:nth-child(5){--d:4}.sb-g{--d:5}.sb-g+.sb-g{--d:6}.sb-f{--d:7}
+html[data-motion=off] .sb,html[data-motion=off] .sb-n a,html[data-motion=off] .sb-g,html[data-motion=off] .sb-f{transition-duration:.01s!important}
+@media(prefers-reduced-motion:reduce){.sb,.sb-n a,.sb-g,.sb-f{transition-duration:.01s!important}.sb-w{animation:none!important}}
+html.sb-lock{overflow:hidden}

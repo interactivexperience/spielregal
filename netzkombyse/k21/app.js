@@ -442,3 +442,15 @@
   go(0);
 })();
 
+
+/* Burger-Menü als Sidebar-Overlay */
+(() => {
+  const sb = document.getElementById('sb'), ob = document.querySelector('[data-sb-open]'); if (!sb || !ob) return;
+  const root = document.documentElement; let last = null;
+  const set = on => { root.classList.toggle('sb-open', on); root.classList.toggle('sb-lock', on); sb.toggleAttribute('inert', !on); sb.setAttribute('aria-hidden', String(!on)); ob.setAttribute('aria-expanded', String(on));
+    if (on) { last = document.activeElement; setTimeout(() => sb.querySelector('.sb-x').focus(), 60); } else if (last) last.focus(); };
+  ob.addEventListener('click', () => set(true));
+  document.querySelectorAll('[data-sb-close]').forEach(b => b.addEventListener('click', () => set(false)));
+  sb.querySelectorAll('.sb-n a').forEach(a => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('sb-open')) set(false); });
+})();
