@@ -100,7 +100,13 @@
   row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = row.scrollLeft; row.classList.add('drag'); });
   addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; row.scrollLeft = sl - dx; });
   addEventListener('pointerup', () => { if (!down) return; down = false; row.classList.remove('drag'); });
-  row.addEventListener('click', e => { const c = e.target.closest('.tc'); if (!c || moved) return; const on = c.classList.toggle('open'); row.querySelectorAll('.tc.open').forEach(x => { if (x !== c) x.classList.remove('open'); }); c.toggleAttribute('data-o', on); });
+  const rm = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flip = (c, on) => { if (c.classList.contains('bk') === on || c._fl) return; c.setAttribute('aria-expanded', String(on));
+    if (rm() || !c.animate) { c.classList.toggle('bk', on); return; } c._fl = 1;
+    const a = c.animate([{ transform: 'perspective(1200px) rotateY(0)' }, { transform: 'perspective(1200px) rotateY(90deg)' }], { duration: 260, easing: 'cubic-bezier(.5,0,.9,.4)' });
+    a.onfinish = () => { c.classList.toggle('bk', on); const b = c.animate([{ transform: 'perspective(1200px) rotateY(-90deg)' }, { transform: 'perspective(1200px) rotateY(0)' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.3,1.2)' }); b.onfinish = () => { c._fl = 0; }; }; };
+  row.addEventListener('click', e => { const c = e.target.closest('.tc'); if (!c || moved) return; const on = !c.classList.contains('bk'); row.querySelectorAll('.tc.bk').forEach(x => { if (x !== c) flip(x, false); }); flip(c, on); });
+  row.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.tc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip(c, !c.classList.contains('bk')); } });
   row.addEventListener('keydown', e => { if (e.target !== row) return; if (e.key === 'ArrowRight') row.scrollBy({ left: 300, behavior: 'smooth' }); if (e.key === 'ArrowLeft') row.scrollBy({ left: -300, behavior: 'smooth' }); });
 })();
 
