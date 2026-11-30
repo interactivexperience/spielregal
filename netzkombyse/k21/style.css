@@ -1160,3 +1160,33 @@ html[data-motion=off] .qk a::before{transition:none}
 .sv-tag{padding:0!important;border:0!important;border-radius:0!important;color:var(--soft)!important}
 .svc .n{gap:.9rem!important}
 .svc:hover .sv-tag{color:#fff!important}
+
+/* Leistungen minimalistisch: keine Kästen, nur Haarlinien zwischen den Spalten; große Zahl, Titel, ein Satz, Stichworte als ruhige Liste; Hover: Licht steigt von unten auf */
+@media(min-width:901px){
+.sv{gap:0!important;border-top:1px solid var(--line)!important}
+.svc{background:none!important;border:0!important;border-radius:0!important;border-left:1px solid var(--line)!important;padding:clamp(1.6rem,3vw,2.6rem) clamp(1.4rem,2.6vw,2.4rem) clamp(2rem,4vw,3rem)!important;overflow:hidden;isolation:isolate;gap:.9rem!important}
+.svc:first-child{border-left:0!important;padding-left:0!important}
+.svc::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:-60%;height:100%;background:radial-gradient(60% 55% at 50% 100%,rgba(255,90,20,.32),transparent 75%);opacity:0;translate:0 20%;transition:opacity .6s var(--ease),translate .8s var(--ease);pointer-events:none}
+.svc:first-child::before{left:-2rem}
+.svc:hover::before{opacity:1;translate:0 0}
+.svc:hover{background:none!important}
+.svc .n{font-size:.72rem!important;color:var(--soft)!important;letter-spacing:.12em}
+.svc .n::first-line{color:var(--o)}
+.svc h3{padding-top:clamp(3rem,9vh,5.5rem)!important;transition:translate .6s var(--ease)}
+.svc:hover h3{translate:0 -4px}
+.svc>p{color:var(--soft)!important;max-width:30ch!important}
+.svc .often{border-top:0!important;padding-top:.4rem!important;margin-top:.2rem!important;display:flex!important;flex-wrap:wrap;gap:.2rem .9rem!important}
+.svc .often li{padding:0!important;border:0!important;font-size:.82rem!important;color:rgba(255,255,255,.55)!important}
+.svc .often li::before{display:none!important}
+.svc .often li:not(:last-child)::after{content:"·";margin-left:.9rem;color:rgba(255,255,255,.3)}
+.svc .often li{gap:0!important}
+}
+@media(min-width:901px){
+.svc{position:relative!important}
+.svc::before{display:block!important}
+.svc h3{margin-top:0!important;padding-top:clamp(2.4rem,7vh,4.4rem)!important;max-width:14ch}
+.svc>p{margin-bottom:auto!important}
+.svc .often{display:grid!important;grid-template-columns:1fr 1fr;gap:.35rem 1rem!important;padding-top:1.4rem!important}
+.svc .often li:not(:last-child)::after{content:none!important}
+}
+@media(min-width:901px){.svc::before{bottom:0!important;top:0;height:auto!important;background:radial-gradient(70% 45% at 50% 105%,rgba(255,90,20,.42),rgba(194,31,11,.12) 55%,transparent 80%)!important}}
