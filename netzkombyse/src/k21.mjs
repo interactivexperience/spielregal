@@ -172,7 +172,7 @@ function index() {
   <a class="crew" href="#menschen" aria-label="Team ansehen" data-reveal><span class="crew-f" aria-hidden="true">${team.map(([n, , im]) => `<img src="../media/team-licht/${im}.webp" alt="" width="80" height="100" loading="lazy">`).join('')}</span></a></div>
   </div></section>
 
-<section class="sec vs vs-o" id="stimmen" aria-label="Was Kunden sagen"><div class="wr vs-x"><div class="vs-h"><h2 data-chars data-reveal>Genug von uns. Frag die anderen.</h2><div class="vs-r" data-reveal><b>4,8</b><span>von 5 · 11 Google-Bewertungen</span>${btn('https://www.google.com/maps/search/?api=1&query=NetzKombyse&query_place_id=ChIJP2GS276FsUcRbSWqjQ9NfAE','Bewertungen lesen','dk')}</div></div>
+<section class="sec vs vs-o" id="stimmen" aria-label="Was Kunden sagen"><div class="wr vs-x"><div class="vs-h"><h2 data-chars data-reveal>Frag die anderen.</h2><div class="vs-r" data-reveal><b>4,8</b><span>von 5 · 11 Google-Bewertungen</span>${btn('https://www.google.com/maps/search/?api=1&query=NetzKombyse&query_place_id=ChIJP2GS276FsUcRbSWqjQ9NfAE','Bewertungen lesen','dk')}</div></div>
   <div class="vs-g" data-voices>
     <div class="vq-w">${stimmen.map((x, i) => `<figure class="vq${i === 0 ? ' on' : ''}" data-i="${i}"><blockquote>${x.q.split(' ').map((w, j) => `<span style="--w:${j}">${esc(w)}</span>`).join(' ')}</blockquote><figcaption><b>${esc(x.w)}</b><span>${esc(x.r)}, ${esc(x.f)}</span></figcaption></figure>`).join('')}</div>
     <div class="vn" role="tablist" aria-label="Stimme wählen">${stimmen.map((x, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-i="${i}"><i aria-hidden="true"></i><span class="vn-n">0${i + 1}</span><span><b>${esc(x.w)}</b><em>${esc(x.f)}</em></span></button>`).join('')}</div></div></div></section>
