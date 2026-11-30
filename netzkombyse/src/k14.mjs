@@ -48,7 +48,7 @@ function index() {
   const body = `<div id="top"></div><div class="prog" aria-hidden="true"></div>
 <header class="hd"><div class="hd-in">
   <a class="hd-logo" href="index.html" aria-label="NetzKombyse – Startseite">${logo()}</a>
-  <nav class="hd-nav" aria-label="Hauptnavigation"><a href="#leistung">Leistung</a><a href="#lage">Lage</a><a href="#arbeit">Arbeit</a><a href="#stimmen">Stimmen</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a></nav>
+  <nav class="hd-nav" aria-label="Hauptnavigation"><a href="#leistung">Leistung</a><a href="#zusammen">Zusammen</a><a href="#arbeit">Arbeit</a><a href="#stimmen">Stimmen</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a></nav>
   <div class="hd-r"><a class="cart" href="${C.termin}" target="_blank" rel="noopener" data-mag>Termin <b>1</b></a><button class="mt" type="button" data-motion-toggle aria-pressed="true" title="Animationen ein- oder ausschalten"><span class="mt-i" aria-hidden="true"></span><span data-motion-label>Bewegung an</span></button></div>
 </div></header>
 <main id="main">
@@ -72,8 +72,9 @@ function index() {
     ['Marketing & Performance', 'Wachstum', 'Kunden gewinnen: messbar, datengetrieben, unabhängig von Klickpreisen.', ['Google Ads & META', 'SEO & AI-Sichtbarkeit', 'Newsletter & Dialogpost'], 'marketing'],
   ].map(([l, w, d, li, u], i) => `<article class="lv-p lv${i}${i === 0 ? ' on' : ''}"><button type="button" class="lv-h" aria-expanded="${i === 0}" aria-controls="lvc${i}"><span class="lv-l">${esc(l)}</span><span class="lv-v" aria-hidden="true">${esc(w)}</span><span class="lv-x" aria-hidden="true"></span></button><div class="lv-c" id="lvc${i}"><p class="lv-l2">${esc(l)}</p><p class="lv-w" aria-hidden="true">${esc(w)}</p><p class="lv-d">${esc(d)}</p><ul>${li.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="lv-a"><a href="${W}/leistungen" target="_blank" rel="noopener">Alle Leistungen</a><a href="${W}/${u}" target="_blank" rel="noopener">Mehr zu ${esc(w)} ${arrow}</a></p></div></article>`).join('')}</div></div></section>
 
-<section class="sec sec-l" id="lage"><div class="wr"><p class="tag" data-reveal><b>03</b> Ausgangspunkt</p><h2 data-reveal>Ihre <span class="pill">Lage</span>. Unsere Antwort.</h2>
-  <ol class="pairs">${lagen.map((l, i) => `<li data-reveal style="--d:${i * 100}ms"><div class="pl"><span class="big" aria-hidden="true">${pad(i + 1)}</span><div><h3>${esc(l.n.t)}</h3><p>${esc(l.n.d)}</p></div></div><span class="px" aria-hidden="true">${arrow}</span><ul class="pa" aria-label="Unsere Antwort">${l.a.map(a => `<li><b>${esc(a.t)}</b><span>${esc(a.d)}</span></li>`).join('')}</ul></li>`).join('')}</ol></div></section>
+<section class="sec sec-l" id="zusammen"><div class="wr"><p class="tag" data-reveal><b>03</b> So arbeiten wir</p><h2 data-reveal>Auf <span class="pill">Augenhöhe</span>. Auch bei Wellengang.</h2>
+  <ol class="zw" data-reveal><li><span>01</span>Sie kennen Ihr Geschäft.</li><li><span>02</span>Wir kennen unser Handwerk.</li><li class="hl"><span>03</span>Zusammen wissen wir mehr.</li></ol>
+  <div class="zw-low"><p data-reveal>Wir sind nicht die Agentur, die Aufträge abarbeitet. Wir denken mit, entscheiden gemeinsam und bleiben an Ihrer Seite, wenn es ungemütlich wird. Neun Köpfe, ein Team: Sie sprechen direkt mit den Leuten, die Ihr Projekt umsetzen.</p><a class="kb" href="#team" data-reveal>Team kennenlernen</a></div></div></section>
 
 <section class="sec" id="arbeit"><div class="wr"><p class="tag" data-reveal><b>04</b> Arbeit</p><h2 data-reveal>Ausgewählte <span class="pill">Projekte</span>.</h2>
   <ul class="work" data-work>${cases.map(([f, t, d, b, u]) => `<li data-reveal><a href="${W}/${u}" target="_blank" rel="noopener" data-src="../media/cases/${f}.jpg" aria-label="${esc(t)}: ${esc(d)}"><b>${esc(t)}</b><span class="d">${esc(d)}</span><span class="br">${esc(b)}</span><i class="wi" aria-hidden="true">${arrow}</i><img class="th" src="../media/cases/${f}.jpg" alt="" width="1024" height="675" loading="lazy" decoding="async"></a></li>`).join('')}</ul>
@@ -92,16 +93,15 @@ function index() {
 <section class="sec kx" id="kontakt" aria-labelledby="kxh">
   <div class="kx-glow" aria-hidden="true"><i></i><i></i></div>
   <div class="kx-top wr">
-    <div class="kx-r"><p class="tag" data-reveal><b>07</b> Kontakt</p><h2 id="kxh" data-reveal>Reden wir persönlich.</h2>
+    <div class="kx-r"><p class="tag" data-reveal><b>07</b> Kontakt</p><h2 id="kxh" data-reveal>Moin sagen kostet nix.</h2>
       <p class="kx-n" data-reveal>Ohne Umwege zu den Menschen, die Ihr Projekt bauen.</p>
-      <p class="kx-b" data-reveal><a class="kb kb-f" href="${C.termin}" target="_blank" rel="noopener" data-mag>Termin buchen</a><button class="kb" type="button" data-copy="ahoi@netzkombyse.de"><span data-copy-l>E-Mail kopieren</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><span class="sr" role="status" aria-live="polite" data-copy-s></span></p></div>
-    <div class="kx-s" aria-hidden="true"></div>
-    <div class="kx-l">
+      <p class="kx-b" data-reveal><a class="kb kb-f" href="${C.termin}" target="_blank" rel="noopener" data-mag>Termin buchen</a><button class="kb" type="button" data-copy="ahoi@netzkombyse.de"><span data-copy-l>E-Mail kopieren</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><span class="sr" role="status" aria-live="polite" data-copy-s></span></p>
       <ul class="kx-ln" data-reveal>
         <li><a href="${C.telHref}"><small>Telefon</small><span>${C.tel}</span></a></li>
         <li><a href="mailto:ahoi@netzkombyse.de"><small>E-Mail</small><span>ahoi@netzkombyse.de</span></a></li>
         <li><a href="https://maps.google.com/?q=Harkortstraße+81,+22765+Hamburg" target="_blank" rel="noopener"><small>Büro</small><span>${C.adresse[0]}, ${C.adresse[1]}</span></a></li>
       </ul></div>
+    <div class="kx-s" aria-hidden="true"></div>
   </div>
   <figure class="kx-p"><img src="../media/henning-pose.webp" alt="${C.ansprech.name}, ${C.ansprech.rolle}" width="928" height="1152" loading="lazy" decoding="async"><figcaption class="kx-cap"><b>${C.ansprech.name}</b><span>${C.ansprech.rolle}</span></figcaption></figure>
 </section>
