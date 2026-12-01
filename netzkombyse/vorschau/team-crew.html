@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team-Crew K21</title>
+<style>
+@font-face{font-family:Bricolage;src:url(../fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Sora;src:url(../fonts/sora.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{--bg:#000;--w:#fff;--o:#FF5A14;--r:#C21F0B;--soft:rgba(255,255,255,.66);--line:rgba(255,255,255,.18);--g:clamp(20px,5vw,80px);--hf:Bricolage,system-ui,sans-serif;--bf:Sora,system-ui,sans-serif;--spring:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--w)}body{font:300 1rem/1.65 var(--bf);overflow-x:clip}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:1rem var(--g);font-size:.8rem;color:var(--soft)}.bar a{color:var(--w);text-decoration:none}
+.note{max-width:1280px;margin:0 auto;padding:0 var(--g);color:var(--soft);font-size:.85rem}.note b{color:var(--w);font-weight:600}
+.sec{padding:clamp(3rem,10vh,7rem) 0 clamp(3rem,8vh,5rem)}
+.wr{max-width:1280px;margin:0 auto;padding:0 var(--g)}
+.k{font:500 .75rem var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0 0 1rem}
+h2{font:800 clamp(2.4rem,6.2vw,5.6rem)/.95 var(--hf);letter-spacing:-.045em;margin:0;max-width:14ch}
+
+/* Bühne: Figuren ohne Kästen in einer Reihe, aktive Person vorn */
+.crew{position:relative;margin-top:clamp(1rem,3vh,2rem);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.stage{position:relative;height:clamp(380px,62vh,640px);overflow:hidden;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.stage.drag{cursor:grabbing}
+.glow{position:absolute;left:50%;bottom:-18%;width:min(70vw,760px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,20,.85),rgba(194,31,11,.42) 42%,rgba(194,31,11,.1) 66%,transparent 80%);pointer-events:none;transition:scale .9s var(--spring),opacity .6s}
+.floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,#000 85%);z-index:30;pointer-events:none}
+/* großer Name im Hintergrund */
+.ghost{position:absolute;left:0;right:0;top:6%;text-align:center;font:800 clamp(4rem,15vw,15rem)/.85 var(--hf);letter-spacing:-.05em;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.16);pointer-events:none;z-index:0}
+.ghost span{display:inline-block;transition:transform .8s var(--spring),opacity .5s}
+.ghost.out span{opacity:0;transform:translateY(.35em)}
+.fig{position:absolute;left:50%;bottom:0;height:96%;aspect-ratio:4/5;margin:0;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;
+  translate:calc(-50% + var(--x,0px)) 0;scale:var(--s,1);filter:grayscale(var(--gs,0)) brightness(var(--br,1));z-index:var(--z,1);
+  transition:translate .9s var(--spring),scale .9s var(--spring),filter .6s ease}
+.stage.drag .fig{transition:filter .6s ease}
+.fig img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;-webkit-user-drag:none}
+.fig:not(.on):hover{filter:grayscale(.25) brightness(.9)}
+.fig:focus-visible{outline:2px solid var(--o);outline-offset:-6px;border-radius:12px}
+/* leichtes Atmen der aktiven Person */
+html:not(.rm) .fig.on img{animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-.6%)}}
+
+/* Text unter der Bühne */
+.info{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:clamp(1.2rem,4vw,4rem);align-items:end;margin-top:clamp(.5rem,2vh,1.4rem);border-top:1px solid var(--line);padding-top:clamp(1.2rem,3vh,2rem);position:relative;z-index:40}
+.who{min-height:5.5rem}
+.who h3{font:800 clamp(1.8rem,3.75vw,3.4rem)/1 var(--hf);letter-spacing:-.04em;margin:0 0 .5rem}
+.who p{margin:0;font:600 .75rem var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--o)}
+.d{margin:0;color:var(--soft);max-width:34rem;min-height:5rem}
+.swap{transition:opacity .35s,transform .5s var(--spring)}.swap.out{opacity:0;transform:translateY(10px)}
+.nav{display:flex;align-items:center;gap:.6rem}
+.cnt{font:500 .8rem var(--bf);letter-spacing:.12em;color:var(--soft);margin-right:.6rem;font-variant-numeric:tabular-nums}.cnt b{color:var(--w);font-weight:600}
+.nb{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--w);display:grid;place-items:center;cursor:pointer;transition:background .3s,border-color .3s,color .3s}
+.nb:hover{background:var(--o);border-color:var(--o);color:#000}
+.nb svg{width:20px}
+/* Fortschritt als feine Linie statt Kästchen */
+.prog{position:absolute;top:-1px;left:0;height:2px;background:var(--o);width:calc(100%/var(--n));translate:calc(var(--i)*100%) 0;transition:translate .9s var(--spring)}
+.hint{margin:.9rem 0 0;font-size:.75rem;color:rgba(255,255,255,.4)}
+@media(max-width:860px){
+  .stage{height:min(108vw,520px)}
+  .info{grid-template-columns:1fr;gap:1rem}
+  .nav{justify-content:space-between}
+  .ghost{top:4%}
+}
+@media(prefers-reduced-motion:reduce){.fig,.glow,.ghost span,.swap,.prog{transition:none!important}.fig.on img{animation:none!important}}
+</style></head>
+<body>
+<div class="bar"><a href="../index.html">‹ Übersicht</a><span>K21 · Team, alternatives Design</span></div>
+<p class="note"><b>Variante „Crew“</b> für K21: keine Kästen und keine Daumen-Leiste mehr. Alle stehen frei als Crew in einer Reihe, die gewählte Person tritt nach vorn, der Rest tritt zurück. Antippen, wischen/ziehen oder Pfeiltasten. Das bisherige Design bleibt in K21, bis du entscheidest.</p>
+
+<section class="sec" id="menschen"><div class="wr"><p class="k">Das Team</p><h2>Keine großen Fische. Gute Leute.</h2></div>
+<div class="crew" data-crew>
+  <div class="stage" aria-roledescription="Karussell" aria-label="Team" role="region">
+    <div class="ghost" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+  </div>
+  <div class="wr"><div class="info" style="--n:9;--i:0"><i class="prog" aria-hidden="true"></i>
+    <div class="who swap" aria-live="polite"><h3></h3><p></p></div>
+    <p class="d swap"></p>
+    <div class="nav"><span class="cnt"><b>01</b> / 09</span>
+      <button class="nb" type="button" data-d="-1" aria-label="Vorherige Person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="nb" type="button" data-d="1" aria-label="Nächste Person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </div><p class="hint">Person antippen oder seitlich ziehen.</p></div>
+</div></section>
+
+<script>
+(() => {
+  const T = [
+    ['Henning Groß', 'Gründer & Strategie', 'henning', 'Vom Konzern-Einkäufer zur Entwicklung von Unternehmen. Weltreisender, Stratege. Privat mit Wärmepumpe, E-Auto, PV und Smart Home von Zukunftstechnologie begeistert.'],
+    ['Patrick König', 'FullStack', 'patrick', 'Begeistert von komplexen Systemstrukturen und IT-Landschaften. Sorgt für Performance im Front- und Backend.'],
+    ['Heiko Bee', 'FullStack', 'heiko', 'Schnittstellen sind sein Entwickler-Leben. Als FullStack verbindet er jedes System zur Effizienzsteigerung. Keine ERP, die nicht angebunden wird. Privat rettet er Vespas.'],
+    ['Felix Augur', 'Marke & Kommunikation', 'felix', 'Marke und Kommunikation von der Pieke auf gelernt. Agentur- und Konzernerfahren. Er sorgt dafür, dass deine Botschaft ankommt. Privat angelt er gerne in Skandinavien.'],
+    ['Inga von Kurnatowski', 'Video & Content', 'inga', 'Geschichten, die hängenbleiben – für deine Marke, deine Produkte, deine Kampagnen. Sympathie vor Pathos, Wirkung vor Ästhetik.'],
+    ['Mi Dinh', 'UI & Design', 'mi', 'Form folgt Wirkung. User Interface-Design und User Experience, die konvertieren und begeistern, mit Liebe zum Detail.'],
+    ['Tim Brettschneider', 'Fördermittel', 'tim', 'Kennt die Fördertöpfe, die Bedingungen und die Wege dorthin. Dein Vorteil bei der Finanzierung von Digitalisierungsprojekten.'],
+    ['Stefan Gutmann', 'SEO & AI-Sichtbarkeit', 'stefan', 'Sorgt dafür, dass deine Kunden dich finden – in Suchmaschinen und KI-Antworten. Datengetriebene Strategien für organische Reichweite.'],
+    ['Mr. Claude', 'AI Guy', 'claude', 'Der digitale Kollege im Team: recherchiert, prüft und baut mit, rund um die Uhr.'],
+  ];
+  const root = document.querySelector('[data-crew]'), stage = root.querySelector('.stage'), ghost = root.querySelector('.ghost'), info = root.querySelector('.info');
+  const who = root.querySelector('.who'), desc = root.querySelector('.d'), cnt = root.querySelector('.cnt');
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (rm) document.documentElement.classList.add('rm');
+  const pad = n => String(n).padStart(2, '0');
+  const figs = T.map(([n, r, im], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fig'; b.setAttribute('aria-label', `${n}, ${r}`);
+    b.innerHTML = `<img src="../media/team-licht/${im}.webp" alt="" width="800" height="1000" decoding="async" draggable="false">`; b.addEventListener('click', () => { if (!moved) go(i); }); stage.appendChild(b); return b; });
+  const fl = document.createElement('div'); fl.className = 'floor'; stage.appendChild(fl);
+  let cur = 0, off = 0, moved = false;
+  const layout = () => {
+    const w = stage.clientWidth, step = Math.min(w * (w < 700 ? .3 : .17), 260);
+    figs.forEach((f, i) => {
+      let d = i - cur - off; const n = T.length; if (d > n / 2) d -= n; if (d < -n / 2) d += n; // im Kreis
+      const a = Math.abs(d), x = Math.sign(d) * step * Math.pow(a, .82);
+      f.style.setProperty('--x', x.toFixed(1) + 'px');
+      f.style.setProperty('--s', Math.max(.42, 1 - a * .2).toFixed(3));
+      f.style.setProperty('--gs', Math.min(1, a * .9).toFixed(2));
+      f.style.setProperty('--br', Math.max(.28, 1 - a * .28).toFixed(2));
+      f.style.setProperty('--z', String(20 - Math.round(a * 2)));
+      f.style.visibility = a > 4.2 ? 'hidden' : 'visible';
+      f.classList.toggle('on', Math.round(d) === 0 && !off); f.tabIndex = i === cur ? 0 : -1;
+    });
+  };
+  const swapText = (i) => {
+    const [n, r, , d] = T[i];
+    const set = () => { who.querySelector('h3').textContent = n; who.querySelector('p').textContent = r; desc.textContent = d; cnt.innerHTML = `<b>${pad(i + 1)}</b> / ${pad(T.length)}`;
+      ghost.innerHTML = n.split(' ')[0].split('').map((c, k) => `<span style="transition-delay:${k * 28}ms">${c}</span>`).join(''); };
+    if (rm || !who.querySelector('h3').textContent) { set(); return; }
+    who.classList.add('out'); desc.classList.add('out'); ghost.classList.add('out');
+    setTimeout(() => { set(); requestAnimationFrame(() => requestAnimationFrame(() => { who.classList.remove('out'); desc.classList.remove('out'); ghost.classList.remove('out'); })); }, 260);
+  };
+  const go = (i) => { cur = (i + T.length) % T.length; off = 0; layout(); swapText(cur); info.style.setProperty('--i', cur); };
+  root.querySelectorAll('.nb').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.d)));
+  stage.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); figs[cur].focus(); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); figs[cur].focus(); } });
+  // Ziehen: Crew folgt dem Finger, rastet bei der nächsten Person ein
+  let sx = 0, sy = 0, pid = null, dragging = false;
+  stage.addEventListener('pointerdown', e => { pid = e.pointerId; sx = e.clientX; sy = e.clientY; moved = false; dragging = false; });
+  stage.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!dragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { dragging = true; moved = true; stage.classList.add('drag'); stage.setPointerCapture(pid); }
+    if (dragging) { const w = stage.clientWidth, step = Math.min(w * (w < 700 ? .3 : .17), 260); off = -dx / step; layout(); } });
+  const end = e => { if (e.pointerId !== pid) return; pid = null; stage.classList.remove('drag'); if (dragging) { const t = Math.round(cur + off); go(t); } dragging = false; setTimeout(() => { moved = false; }, 0); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  // Glow folgt sanft der Maus (nur Desktop)
+  if (!rm && matchMedia('(hover:hover)').matches) { const gl = stage.querySelector('.glow'); stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); gl.style.translate = `calc(-50% + ${((e.clientX - r.left) / r.width - .5) * 60}px) 0`; }); }
+  addEventListener('resize', layout);
+  go(0);
+})();
+</script>
+</body></html>
