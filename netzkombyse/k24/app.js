@@ -448,7 +448,7 @@
       + `C${f(w * .6)} ${f(h + 1.5 + j(6))} ${f(w * .3)} ${f(h + 1 + j(7))} ${f(r * .6)} ${f(h - 1 + j(8))}`
       + `C${f(-2.5)} ${f(h * .8)} ${f(-2)} ${f(h * .12)} ${f(r * 1.1)} ${f(2 + j(9))}`
       + `C${f(r * 1.8)} ${f(-.5)} ${f(r * 2.6)} ${f(-1.8)} ${f(r * 3.2 + h * .2)} ${f(-3 + j(10))}`; };
-  const wavePath = (w, h, s) => { const a = Math.max(1.6, h * .16), p = Math.max(24, h * 3.6), n = Math.max(2, Math.round(w / p)), st = w / n, y = h * .5;
+  const wavePath = (w, h, s) => { const a = Math.max(2.2, h * .36), p = Math.max(22, h * 4.2), n = Math.max(2, Math.round(w / p)), st = w / n, y = h * .5;
     let d = `M${f(1)} ${f(y + j0())}`; function j0() { return (rnd(s) - .5) * a * .6; }
     for (let i = 0; i < n; i++) { const x0 = 1 + i * st * (w - 2) / w, x1 = x0 + st * (w - 2) / w, k = i % 2 ? 1 : -1, aa = a * (.75 + rnd(s + i) * .5);
       d += `C${f(x0 + st * .35)} ${f(y + k * aa * 1.9)} ${f(x1 - st * .35)} ${f(y - k * aa * .3)} ${f(x1)} ${f(y + (rnd(s + i + 9) - .5) * a * .3)}`; }
@@ -480,7 +480,7 @@
   const hostOf = m => m.el.closest('h1,h2,p,li') || m.el;
   const visible = m => {
     const r = m.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight * .88) return false;
-    const big = m.el.closest('.ein2-h'); if (big) { const w = m.el.querySelector('.w'); return !w || parseFloat(w.style.opacity || 1) > .9; }
+    const big = m.el.closest('.ein2-h'); if (big) { const ws = [...m.el.querySelectorAll('.w')]; return ws.every(w => parseFloat(w.style.opacity || 1) >= .99); }
     const anc = m.el.closest('h2.mk,[data-reveal],.rv'); if (anc && !anc.classList.contains('in') && !m.el.closest('.hero')) return false;
     if (m.el.closest('.hero')) return performance.now() > 300;
     return true; };
