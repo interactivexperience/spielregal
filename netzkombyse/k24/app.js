@@ -260,3 +260,11 @@
     cds.forEach((c, i) => { c.style.transform = sk ? `skewX(${-sk}deg)` : ''; if (!ims[i]) return; const r = c.getBoundingClientRect(); ims[i].style.transform = rm ? '' : `translate3d(${((r.left + r.width / 2 - mid) / innerWidth) * -10}%,0,0)`; });
     if (bar) bar.style.setProperty('--p', (10 + 90 * (max ? cur / max : 0)) + '%'); })();
 })();
+
+/* Mi-Kommentare 7.12.: Logo klappt beim Scrollen auf das Bildzeichen ein; „Nach oben“ erscheint, sobald der Hero aus dem Bild ist */
+(() => {
+  const hd = document.querySelector('.hd'), b = document.querySelector('.totop'), h = document.querySelector('.hero');
+  const upd = () => { if (hd) hd.classList.toggle('cpt', scrollY > 40); if (b) b.classList.toggle('on', scrollY > (h ? h.offsetHeight * .8 : 600)); };
+  addEventListener('scroll', upd, { passive: true }); upd();
+  if (b) b.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth' }); const f = document.querySelector('.hd a'); if (f) f.focus({ preventScroll: true }); });
+})();

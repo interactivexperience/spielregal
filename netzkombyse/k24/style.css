@@ -796,3 +796,29 @@ html[data-theme=light] .gm .blg{box-shadow:0 14px 34px rgba(21,18,15,.22)}
 .hero h1{font-size:clamp(1.1rem,4.6cqi,5.2rem);line-height:1.1}
 @media(max-width:860px){.hero h1{font-size:clamp(1.1rem,7cqi,3.6rem)}}
 h2{font-size:clamp(1.55rem,1rem + 2.6vw,3.6rem)}
+
+/* Mi 7.12.: überall Nummerierungen raus (Zahlen im HTML entfernt; Team-Zähler wird nur ausgeblendet, da das Skript ihn nutzt) */
+.tm-c{display:none}
+
+/* Mi-Kommentar: Logo größer, beim Scrollen wie in der Vorlage auf das Bildzeichen einklappen */
+.hd-logo .lw{display:block;overflow:hidden;width:calc(var(--lh) * 433.7 / 70.2);transition:width .5s var(--ease)}
+.hd-logo{--lh:2.3rem}
+.hd-logo .logo{height:var(--lh);width:calc(var(--lh) * 433.7 / 70.2);max-width:none;display:block}
+.hd.cpt .hd-logo .lw{width:calc(var(--lh) * 62 / 70.2)}
+@media(max-width:860px){.hd-logo{--lh:1.9rem}}
+@media(prefers-reduced-motion:reduce){.hd-logo .lw{transition:none}}
+html[data-motion=off] .hd-logo .lw{transition:none}
+
+/* Mi-Kommentar: Menü-Knopf ohne Rahmen */
+.hm{border:0}
+
+/* Mi-Kommentar: Hell/Dunkel-Umschalter unten rechts fest, wie in der Vorlage, zusammen mit „Nach oben“ */
+.fab{position:fixed;right:clamp(12px,2.4vw,28px);bottom:clamp(12px,2.4vw,28px);z-index:96;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.fab .thm{width:48px;height:48px;background:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.totop{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--o);color:#000;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .35s,transform .45s var(--bounce),background .3s}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{background:var(--ink);color:var(--bg)}
+.totop:hover svg{animation:tup .6s var(--ease)}@keyframes tup{0%{transform:none}45%{transform:translateY(-6px);opacity:0}46%{transform:translateY(6px)}100%{transform:none;opacity:1}}
+html[data-theme=light] .fab .thm,html[data-theme=light] .totop{box-shadow:0 8px 22px rgba(21,18,15,.16)}
+html[data-motion=off] .totop{transition:none}html[data-motion=off] .totop:hover svg{animation:none}
+@media(max-width:760px){.fab .thm{width:44px;height:44px}.totop{width:48px;height:48px}}
