@@ -1411,3 +1411,17 @@ html[data-motion=off] .ft-mw img{animation:none}
 .hero h1 .r{display:block;line-height:1.22!important;padding-block:.04em}
 .hl-u .sq{top:calc(100% - .02em)!important}
 .hero h1,.hero h1 .r{line-height:1.3!important}
+/* Mi 7.12.: Hand gezeichnete Pillen und Wellen in Blau (passend zum Orange) */
+:root{--mk:#4D7CFF}html[data-theme=light]{--mk:#2350E6}.sec-s{--mk:#1736C4}
+.hd-pill{position:relative;border-color:transparent!important;background-clip:padding-box}
+.wv-s,.hl-u>.sq{display:none!important}
+.hd-s{position:absolute;overflow:visible;pointer-events:none;fill:none;stroke:var(--mk);stroke-linecap:round;stroke-linejoin:round}
+.hd-wv{position:relative}
+html[data-motion=on].js h2 .pill{transform:none!important;opacity:1!important}
+/* Wellen unter der letzten Headline-Zeile nicht abschneiden */
+html[data-motion=on].js h2.mk{overflow:visible!important;clip-path:inset(-1em -2em 0 -2em);padding-bottom:.4em!important;margin-bottom:calc(clamp(2rem,6vh,4rem) - .4em)!important}
+/* Mi 7.12.: mehr Abstand zwischen Hero-Titel und Untertext */
+.hero-b{margin-top:clamp(1.4rem,3.2vh,2.6rem)!important}
+/* Mi 7.12. „nur Headlines haben die Animation“: alle Elemente steigen jetzt genauso aus der Maske wie die Headlines (ohne Einblenden, gleiche Kurve und Dauer) */
+html[data-motion=on].js section:not(.hero) [data-reveal]:not(h2.mk):not(.ein2-h).in,html[data-motion=on].js footer [data-reveal].in,html[data-motion=on].js .rv.in{opacity:1;animation:mkRise2 1.1s cubic-bezier(.2,.8,.2,1) backwards var(--d,var(--rd,0ms))}
+@keyframes mkRise2{from{opacity:1;translate:0 min(105%,160px);clip-path:inset(-60px -60px min(105%,160px) -60px)}to{opacity:1;translate:0 0;clip-path:inset(-60px -60px -60px -60px)}}
