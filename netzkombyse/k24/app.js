@@ -288,13 +288,18 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: .2 });
   hs.forEach(h => io.observe(h));
   /* 2) Einordnung: Headline wird beim Scrollen Wort für Wort hell (0,18 → 1) */
-  const big = document.querySelector('.ein2-h'); let ws = [];
+  /* Mi 7.12. abends: Wort-für-Wort-Sichtbarkeit für alle Headlines der Seite (außer Hero) */
+  const bigs = [...document.querySelectorAll('main .sec h2')].filter(h => !h.closest('.hero')); const WS = [];
+  const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.appendChild(document.createTextNode(t)); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; f.appendChild(s); } }); c.replaceWith(f); } else if (c.nodeType === 1 && c.tagName !== 'svg') walk(c); }); };
+  bigs.forEach(h => { walk(h); h.classList.add('wsc'); WS.push([h, [...h.querySelectorAll('.w')]]); });
+  const big = null; let ws = [];
   if (big) { const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.appendChild(document.createTextNode(t)); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; f.appendChild(s); } }); c.replaceWith(f); } else if (c.nodeType === 1) walk(c); }); }; walk(big); ws = [...big.querySelectorAll('.w')]; }
   /* 3) Kartengruppen kippen aus der Perspektive flach, während sie ins Bild kommen */
   const lv = document.querySelector('.lv-c'); const tilts = [lv && lv.parentElement].filter(Boolean);
   tilts.forEach(t => t.setAttribute('data-tilt', ''));
   let tk = false;
   const upd = () => { tk = false; const m = on(), H = innerHeight;
+    WS.forEach(([h, hw]) => { const r = h.getBoundingClientRect(), p = m ? cl((H * .9 - r.top) / (H * .5), 0, 1) : 1, n = hw.length; hw.forEach((w, i) => { w.style.opacity = m ? cl(p * (n + 3) - i, .18, 1).toFixed(2) : '1'; }); });
     if (big) { const r = big.getBoundingClientRect(), p = m ? cl((H * .9 - r.top) / (H * .55), 0, 1) : 1, n = ws.length; ws.forEach((w, i) => { w.style.opacity = m ? cl(p * (n + 2) - i, .18, 1).toFixed(2) : ''; }); }
     tilts.forEach(t => { if (!m) { t.style.transform = ''; return; } const r = t.getBoundingClientRect(), p = cl((H - r.top) / (H * .7), 0, 1), q = 1 - p;
       t.style.transform = q > .001 ? `perspective(1600px) translate3d(0,${(70 * q).toFixed(1)}px,0) rotateX(${(16 * q).toFixed(2)}deg)` : ''; }); };
@@ -442,17 +447,23 @@
   const on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   const rnd = s => { let x = Math.sin(s) * 1e4; return x - Math.floor(x); };
   const f = n => n.toFixed(1);
-  const pillPath = (w, h, s) => { const r = h / 2, j = i => (rnd(s + i) - .5) * h * .08;
-    return `M${f(r * 1.4)} ${f(1 + j(1))}C${f(w * .45)} ${f(-1 + j(2))} ${f(w - r * 1.2)} ${f(j(3))} ${f(w - r * .55)} ${f(1.5 + j(4))}`
-      + `C${f(w + 2)} ${f(h * .18)} ${f(w + 2.5)} ${f(h * .85)} ${f(w - r * .6)} ${f(h - .5 + j(5))}`
-      + `C${f(w * .6)} ${f(h + 1.5 + j(6))} ${f(w * .3)} ${f(h + 1 + j(7))} ${f(r * .6)} ${f(h - 1 + j(8))}`
-      + `C${f(-2.5)} ${f(h * .8)} ${f(-2)} ${f(h * .12)} ${f(r * 1.1)} ${f(2 + j(9))}`
-      + `C${f(r * 1.8)} ${f(-.5)} ${f(r * 2.6)} ${f(-1.8)} ${f(r * 3.2 + h * .2)} ${f(-3 + j(10))}`; };
-  const wavePath = (w, h, s) => { const a = Math.max(2.2, h * .36), p = Math.max(22, h * 4.2), n = Math.max(2, Math.round(w / p)), st = w / n, y = h * .5;
-    let d = `M${f(1)} ${f(y + j0())}`; function j0() { return (rnd(s) - .5) * a * .6; }
-    for (let i = 0; i < n; i++) { const x0 = 1 + i * st * (w - 2) / w, x1 = x0 + st * (w - 2) / w, k = i % 2 ? 1 : -1, aa = a * (.75 + rnd(s + i) * .5);
-      d += `C${f(x0 + st * .35)} ${f(y + k * aa * 1.9)} ${f(x1 - st * .35)} ${f(y - k * aa * .3)} ${f(x1)} ${f(y + (rnd(s + i + 9) - .5) * a * .3)}`; }
+  /* glatter Pfad durch Punkte (Catmull-Rom → Bézier) */
+  const smooth = (P, closed) => { let d = `M${f(P[0][0])} ${f(P[0][1])}`;
+    for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+      d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }
     return d; };
+  /* Pille wie mit dem Stift umkreist: etwas mehr als eine Runde, Radius driftet, Ende läuft über den Anfang hinaus */
+  const pillPath = (w, h, s) => { const r = h / 2, cx = w / 2, cy = h / 2, hw = w / 2 - r, P = [], N = 46, T = 1.16;
+    for (let k = 0; k <= N; k++) { const t = k / N * T, a = -Math.PI * .62 + t * Math.PI * 2;
+      const drift = -1.6 + 4.2 * (t / T) + Math.sin(t * 9 + s) * .9 + Math.sin(t * 3.3 + s * 2) * 1.2;
+      const ca = Math.cos(a), sa = Math.sin(a), q = Math.min(.42, 1.1 * h / w + .12);
+      const x = cx + (w / 2 + 3 + drift) * Math.sign(ca) * Math.pow(Math.abs(ca), q), y = cy + (h / 2 + 1.5 + drift * .5) * sa;
+      P.push([x, y - (t / T) * 2.4]); }
+    return smooth(P); };
+  /* gleichmäßige Welle: reine Sinusform, ganze Zahl von Bögen über die Wortbreite */
+  const wavePath = (w, h) => { const a = Math.max(2, h * .3), n = Math.max(2, Math.round(w / Math.max(18, h * 2.6))), P = [], N = n * 8;
+    for (let k = 0; k <= N; k++) { const x = 1 + (w - 2) * k / N; P.push([x, h / 2 + Math.sin(k / N * n * Math.PI) * a]); }
+    return smooth(P); };
   const marks = [];
   const add = (el, kind, host) => {
     const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
@@ -466,25 +477,26 @@
   document.querySelectorAll('.hl-u').forEach(w => add(w, 'w'));
   if (!marks.length) return;
   const build = m => {
-    const r = m.el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(m.el).fontSize) || 16;
+    const r = { width: m.el.offsetWidth, height: m.el.offsetHeight }, fs = parseFloat(getComputedStyle(m.el).fontSize) || 16;
     const w = Math.max(10, r.width), sw = Math.max(2, Math.min(4, fs * .05));
     let h, d;
     if (m.kind === 'p') { h = r.height; d = pillPath(w, h, m.seed); m.svg.style.cssText = `left:0;top:0;width:${w}px;height:${h}px`; }
-    else { h = Math.max(8, fs * .26); d = wavePath(w, h, m.seed); m.svg.style.cssText = `left:0;top:${f(r.height / 2 + fs * .74 - h / 2)}px;width:${w}px;height:${h}px`; }
+    else { h = Math.max(8, fs * .26); d = wavePath(w, h); m.svg.style.cssText = `left:0;top:${f(r.height / 2 + fs * .74 - h / 2)}px;width:${w}px;height:${h}px`; }
     m.svg.setAttribute('viewBox', `0 0 ${f(w)} ${f(h)}`); m.path.setAttribute('d', d); m.path.style.strokeWidth = sw;
     const L = m.path.getTotalLength(); m.L = L; m.path.style.strokeDasharray = `${f(L + 2)} ${f(L + 2)}`;
     m.path.style.transition = 'none'; m.path.style.strokeDashoffset = m.state === 2 || !on() ? 0 : f(L + 2);
   };
-  const draw = m => { m.state = 2; const dur = Math.min(1.1, .45 + m.L / 900);
-    m.path.getBoundingClientRect(); m.path.style.transition = `stroke-dashoffset ${dur.toFixed(2)}s cubic-bezier(.55,.05,.35,1)`; m.path.style.strokeDashoffset = 0; };
+  const draw = m => { m.state = 2; const dur = m.kind === 'p' ? Math.min(1.5, .8 + m.L / 1400) : Math.min(2.2, 1.1 + m.L / 900);
+    m.path.getBoundingClientRect(); m.path.style.transition = `stroke-dashoffset ${dur.toFixed(2)}s cubic-bezier(.45,.05,.4,1)`; m.path.style.strokeDashoffset = 0; };
   const hostOf = m => m.el.closest('h1,h2,p,li') || m.el;
   const visible = m => {
-    const r = m.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight * .88) return false;
-    const big = m.el.closest('.ein2-h'); if (big) { const ws = [...m.el.querySelectorAll('.w')]; return ws.every(w => parseFloat(w.style.opacity || 1) >= .99); }
-    const anc = m.el.closest('h2.mk,[data-reveal],.rv'); if (anc && !anc.classList.contains('in') && !m.el.closest('.hero')) return false;
+    const r = m.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight * .9) return false;
     if (m.el.closest('.hero')) return performance.now() > 300;
+    const ws = [...m.el.querySelectorAll('.w')];
+    if (ws.length) return ws.every(w => w.style.opacity !== '' && parseFloat(w.style.opacity) >= .99);
+    const anc = m.el.closest('h2.mk,[data-reveal],.rv'); if (anc && !anc.classList.contains('in')) return false;
     return true; };
-  const delayOf = m => { if (m.el.closest('.ein2-h')) return 0;
+  const delayOf = m => { if (m.el.querySelector('.w')) return 320;
     const sib = marks.filter(x => hostOf(x) === hostOf(m)); const i = sib.indexOf(m);
     return (m.el.closest('.hero') ? 700 : 750) + i * 650; };
   let tk = false;
@@ -492,9 +504,14 @@
     marks.forEach(m => { if (m.state || !visible(m)) return; m.state = 1; setTimeout(() => draw(m), delayOf(m)); }); };
   const req = () => { if (!tk) { tk = true; requestAnimationFrame(tick); } };
   const all = () => { marks.forEach(build); req(); };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(all); all();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(all); all(); setTimeout(all, 1600);
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(all, 150); });
   addEventListener('scroll', req, { passive: true }); addEventListener('nk:motion', req);
   new MutationObserver(req).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
   setInterval(req, 400);
 })();
+
+/* Mi 7.12. abends: Partner – Wellenwand läuft beim Hereinscrollen einmal von links nach rechts */
+(() => { const u = document.querySelector('#partner .pt2'); if (!u) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { u.classList.add('wvin'); io.disconnect(); } }), { threshold: .35 });
+  io.observe(u); })();
