@@ -309,7 +309,7 @@
   const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   if (!on()) return;
   const G = [['#einordnung .ein2-c', ':scope>li'], ['#kunden .gms', ':scope>.gm'], ['#kunden .gbr', ':scope>li'], ['#leistungen .lv-r', ':scope>.lv-p'],
-    ['#neu-live .nl-s', ':scope>div'], ['#referenzen .zs-tr', ':scope>.zs-cd'], ['#stimmen .vox', ':scope>*'], ['#team .tc-row', ':scope>.tc'],
+    ['#neu-live .wst-l', ':scope>li'], ['#neu-live .wst-r', ':scope>li'], ['#referenzen .zs-tr', ':scope>.zs-cd'], ['#stimmen .vox', ':scope>*'], ['#team .tc-row', ':scope>.tc'],
     ['#team .tm-n', ':scope>button'], ['#partner .pt', ':scope>li'], ['#partner .aw-l', ':scope>li'], ['#faq .acc', ':scope>details'], ['#faq .fq2', ':scope>div'],
     ['#foerderung .fo-w', '.kb-f'], ['#kontakt .kx-r', '.kb-f'], ['#kontakt .kx-s', ':scope>*'], ['footer.ft', ':scope>*']];
   const groups = [];
@@ -325,4 +325,34 @@
   groups.forEach(([b]) => io.observe(b));
   const off = () => { if (!on()) groups.forEach(([, it]) => it.forEach(e => e.classList.remove('rv', 'in'))); };
   addEventListener('nk:motion', off); new MutationObserver(off).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+})();
+
+/* Mi-Wunsch wermuth: Bühne in Etappen. Automatisch alle 4 s weiter, Pause bei Hover/Fokus, Pille antippen = Etappe.
+   Bei ausgeschalteter Bewegung kein Autoplay, Wechsel per Klick bleibt. */
+(() => {
+  const W = document.querySelector('[data-wst]'); if (!W) return;
+  const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const P = [...W.querySelectorAll('.wst-p')].sort((a, b) => a.dataset.st - b.dataset.st), S = [...W.querySelectorAll('.wst-s')], G = [...W.querySelectorAll('.wst-prog i')];
+  const dot = W.querySelector('.wst-dot'), br = W.querySelector('.wst-br'), dev = W.querySelector('.wst-dev');
+  const D = 4000; let cur = 0, t = null, vis = false, hold = false;
+  W.style.setProperty('--wd', D + 'ms');
+  const fly = i => { if (!on() || !dot.animate) return; const b = P[i].querySelector('button').getBoundingClientRect(), d = dev.getBoundingClientRect(), r = br.getBoundingClientRect();
+    if (b.width === 0) return; const left = b.left + b.width / 2 < r.left + r.width / 2;
+    const x0 = (left ? b.right : b.left) - d.left, y0 = b.top + b.height / 2 - d.top, x1 = (left ? r.left + 26 : r.right - 26) - d.left, y1 = r.top + r.height * .45 - d.top;
+    if (innerWidth <= 1180) return;
+    dot.animate([{ transform: `translate(${x0}px,${y0}px) scale(.4)`, opacity: 0 }, { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1, offset: .15 }, { transform: `translate(${(x0 + x1) / 2}px,${(y0 + y1) / 2 - 30}px) scale(1)`, opacity: 1, offset: .55 }, { transform: `translate(${x1}px,${y1}px) scale(.3)`, opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.5,0,.3,1)' }); };
+  const go = (i, user) => { i = (i + S.length) % S.length; const prev = cur; cur = i;
+    S.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('out', k === prev && k !== i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    P.forEach((p, k) => { p.classList.toggle('on', k === i); p.querySelector('button').setAttribute('aria-pressed', k === i); });
+    G.forEach((g, k) => { g.classList.toggle('done', k < i); g.classList.remove('on'); }); void W.offsetWidth; if (on() && vis) G[i].classList.add('on'); else G[i].classList.add('done');
+    const ul = P[i].parentElement; if (innerWidth <= 1180 && user !== 'init') ul.scrollTo({ left: P[i].offsetLeft - 20, behavior: on() ? 'smooth' : 'auto' });
+    fly(i); plan(); };
+  const plan = () => { clearTimeout(t); if (on() && vis && !hold) t = setTimeout(() => go(cur + 1), D); };
+  P.forEach((p, k) => p.querySelector('button').addEventListener('click', () => go(k, true)));
+  const pause = v => { hold = v; W.classList.toggle('paused', v); if (v) clearTimeout(t); else plan(); };
+  dev.addEventListener('mouseenter', () => pause(true)); dev.addEventListener('mouseleave', () => pause(false));
+  W.addEventListener('focusin', () => pause(true)); W.addEventListener('focusout', e => { if (!W.contains(e.relatedTarget)) pause(false); });
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) go(cur, 'init'); else clearTimeout(t); }, { threshold: .35 }).observe(W);
+  addEventListener('nk:motion', () => go(cur, 'init'));
+  go(0, 'init');
 })();
