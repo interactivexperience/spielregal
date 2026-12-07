@@ -291,7 +291,7 @@
   const big = document.querySelector('.ein2-h'); let ws = [];
   if (big) { const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.appendChild(document.createTextNode(t)); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; f.appendChild(s); } }); c.replaceWith(f); } else if (c.nodeType === 1) walk(c); }); }; walk(big); ws = [...big.querySelectorAll('.w')]; }
   /* 3) Kartengruppen kippen aus der Perspektive flach, während sie ins Bild kommen */
-  const lv = document.querySelector('.lv-c'); const tilts = [document.querySelector('.ein2-4'), lv && lv.parentElement].filter(Boolean);
+  const lv = document.querySelector('.lv-c'); const tilts = [lv && lv.parentElement].filter(Boolean);
   tilts.forEach(t => t.setAttribute('data-tilt', ''));
   let tk = false;
   const upd = () => { tk = false; const m = on(), H = innerHeight;
