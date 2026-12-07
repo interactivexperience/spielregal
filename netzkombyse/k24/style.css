@@ -971,3 +971,17 @@ h2,.h2s,.fq h2,.fo h2,.kx-r h2,.ein2-h,.vx-h h2{font-size:var(--fs-h2)!important
 }
 @media(max-width:860px){.hero h1{font-size:clamp(1.1rem,7.6cqi,4.2rem)!important}}
 @media(min-width:861px){.hg{height:auto!important;width:min(calc(100% + var(--g) - 12px),calc(82svh * 832 / 1232))!important}}
+
+/* Mi-Kommentar: Seitenaufbau beim Scrollen wie die Referenz (netzkombyse.de/labor):
+   1) Bereichs-Headlines fahren zeilenweise aus einer Maske hoch, 2) Texte und Karten blenden ruhig von unten ein (ohne Zoom),
+   3) die große Einordnungs-Headline wird Wort für Wort hell, während man scrollt, 4) große Kartengruppen kippen aus der Perspektive flach */
+html[data-motion=on].js [data-reveal]{transform:translate3d(0,24px,0)}
+html[data-motion=on].js [data-reveal].in{transform:none;transition:opacity .7s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+html[data-motion=on].js h2.mk{opacity:1!important;transform:none!important;overflow:hidden;padding-bottom:.08em;margin-bottom:calc(clamp(2rem,6vh,4rem) - .08em)}
+html[data-motion=on].js h2.mk>.mk-l{display:block;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+html[data-motion=on].js h2.mk.in>.mk-l{transform:none}
+html[data-motion=on].js h2.mk+p[data-reveal],html[data-motion=on].js h2.mk+.lead{transition-delay:.25s}
+.ein2-h .w{transition:opacity .25s linear}
+html[data-motion=on].js .ein2-h[data-reveal]{opacity:1;transform:none}
+[data-tilt]{transform-origin:50% 0;will-change:transform}
+@media(prefers-reduced-motion:reduce){html.js h2.mk>.mk-l{transform:none!important}}

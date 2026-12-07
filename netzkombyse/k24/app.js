@@ -277,3 +277,29 @@
     const p = document.getElementById(t.getAttribute('aria-controls')); if (p && p.dataset.last !== '1') { document.querySelectorAll('.mn-p').forEach(x => { x.dataset.last = ''; x.classList.remove('sw'); }); p.dataset.last = '1'; void p.offsetWidth; p.classList.add('sw'); p.addEventListener('animationend', () => p.classList.remove('sw'), { once: true }); } };
   new MutationObserver(upd).observe(document.querySelector('.mn-t'), { attributes: true, subtree: true, attributeFilter: ['aria-selected'] }); upd();
 })();
+
+/* Mi-Kommentar „Seitenanimation wie Referenz“: Masken-Headlines, Wort-für-Wort-Headline, Perspektiv-Kippen (alles nur bei Bewegung an) */
+(() => {
+  const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  /* 1) Bereichs-Headlines: Inhalt in eine Zeile packen, die aus der Maske hochfährt */
+  const hs = [...document.querySelectorAll('main .sec h2')].filter(h => !h.closest('.ein2') && !h.closest('.dl'));
+  hs.forEach(h => { const s = document.createElement('span'); s.className = 'mk-l'; while (h.firstChild) s.appendChild(h.firstChild); h.appendChild(s); h.classList.add('mk'); h.removeAttribute('data-reveal'); });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: .2 });
+  hs.forEach(h => io.observe(h));
+  /* 2) Einordnung: Headline wird beim Scrollen Wort für Wort hell (0,18 → 1) */
+  const big = document.querySelector('.ein2-h'); let ws = [];
+  if (big) { const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.appendChild(document.createTextNode(t)); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; f.appendChild(s); } }); c.replaceWith(f); } else if (c.nodeType === 1) walk(c); }); }; walk(big); ws = [...big.querySelectorAll('.w')]; }
+  /* 3) Kartengruppen kippen aus der Perspektive flach, während sie ins Bild kommen */
+  const lv = document.querySelector('.lv-c'); const tilts = [document.querySelector('.ein2-4'), lv && lv.parentElement].filter(Boolean);
+  tilts.forEach(t => t.setAttribute('data-tilt', ''));
+  let tk = false;
+  const upd = () => { tk = false; const m = on(), H = innerHeight;
+    if (big) { const r = big.getBoundingClientRect(), p = m ? cl((H * .9 - r.top) / (H * .55), 0, 1) : 1, n = ws.length; ws.forEach((w, i) => { w.style.opacity = m ? cl(p * (n + 2) - i, .18, 1).toFixed(2) : ''; }); }
+    tilts.forEach(t => { if (!m) { t.style.transform = ''; return; } const r = t.getBoundingClientRect(), p = cl((H - r.top) / (H * .7), 0, 1), q = 1 - p;
+      t.style.transform = q > .001 ? `perspective(1600px) translate3d(0,${(70 * q).toFixed(1)}px,0) rotateX(${(16 * q).toFixed(2)}deg)` : ''; }); };
+  const req = () => { if (!tk) { tk = true; requestAnimationFrame(upd); } };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); addEventListener('nk:motion', req); upd();
+  new MutationObserver(req).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+  if (!on()) hs.forEach(h => h.classList.add('in'));
+})();
