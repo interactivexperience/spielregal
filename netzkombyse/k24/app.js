@@ -356,3 +356,31 @@
   addEventListener('nk:motion', () => go(cur, 'init'));
   go(0, 'init');
 })();
+/* Mi 7.12.: Menü öffnet/schließt wie Wasser – Wellenverzerrung, die ausklingt */
+(() => {
+  const root = document.documentElement, d = document.getElementById('mwrip-d'), t = document.getElementById('mwrip-t');
+  const els = [document.querySelector('.mw')].filter(Boolean);
+  if (!d || !els.length) return;
+  const rm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'off';
+  let was = root.classList.contains('menu-open'), raf = 0;
+  const run = (open) => {
+    cancelAnimationFrame(raf);
+    if (rm()) return;
+    const T = open ? 1300 : 1100, peak = open ? 42 : 34, t0 = performance.now();
+    els.forEach(e => e.classList.add('rip'));
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / T);
+      // öffnen: stark verzerrt, klingt aus; schließen: schwillt an und ab
+      const amp = open ? peak * Math.pow(1 - p, 2.2) : peak * Math.sin(Math.PI * p);
+      d.setAttribute('scale', amp.toFixed(1));
+      t.setAttribute('baseFrequency', `${(0.0025 + 0.001 * Math.sin(p * 5)).toFixed(4)} ${(0.008 + 0.003 * p).toFixed(4)}`);
+      if (p < 1) raf = requestAnimationFrame(step);
+      else { d.setAttribute('scale', '0'); els.forEach(e => e.classList.remove('rip')); }
+    };
+    raf = requestAnimationFrame(step);
+  };
+  new MutationObserver(() => {
+    const now = root.classList.contains('menu-open');
+    if (now !== was) { was = now; run(now); }
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+})();

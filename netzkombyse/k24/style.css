@@ -1275,3 +1275,18 @@ html[data-motion=on] .mw-a{animation-name:mwA2!important}html[data-motion=on] .m
 /* Mi 7.12.: mehr Abstand zwischen den Menüpunkten */
 .mn-t{gap:clamp(.6rem,1.6vh,1.1rem)!important}
 @media(max-width:860px){.mn-t{gap:.35rem!important}}
+/* Mi 7.12.: Öffnen/Schließen mehr wie Wasser – vorlaufende Gischt, Schwappen, Wellenverzerrung */
+.mw-c{background:rgba(255,150,70,.32);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='440'%3E%3Cpath d='M34 0C6 73 6 147 34 220S62 367 34 440L220 440 220 0Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='440'%3E%3Cpath d='M34 0C6 73 6 147 34 220S62 367 34 440L220 440 220 0Z'/%3E%3C/svg%3E");-webkit-mask-size:220px 440px;mask-size:220px 440px;filter:blur(1px)}
+html[data-motion=on] .mw-c{animation:mwC 4.6s linear infinite}
+@keyframes mwC{to{-webkit-mask-position:0 -440px;mask-position:0 -440px}}
+.mw-e{transform-origin:100% 50%;animation:mwSloshOut 1.15s cubic-bezier(.76,0,.24,1)}
+html.menu-open .mw-e{animation:mwSloshIn 1.25s cubic-bezier(.3,0,.2,1)}
+@keyframes mwSloshIn{0%{transform:scaleX(2.4)}55%{transform:scaleX(.75)}78%{transform:scaleX(1.18)}100%{transform:scaleX(1)}}
+@keyframes mwSloshOut{0%{transform:scaleX(1)}50%{transform:scaleX(2.2)}100%{transform:scaleX(1.4)}}
+.mw.rip,.mn.rip{filter:url(#mwrip)}
+html[data-motion=off] .mw-e,html[data-motion=off] .mw-c{animation:none}
+@media(prefers-reduced-motion:reduce){.mw-e,.mw-c{animation:none!important}.mw.rip,.mn.rip{filter:none}}
+/* Inhalt taucht weich auf wie aus dem Wasser */
+html.menu-open .mn-b,html.menu-open .mn-top,html.menu-open .mn-f{animation:mnSurface 1s cubic-bezier(.2,.7,.2,1) both .6s}
+@keyframes mnSurface{0%{opacity:0;filter:blur(8px);translate:0 18px}60%{filter:blur(1px)}100%{opacity:1;filter:none;translate:0 0}}
+html[data-motion=off] .mn-b,html[data-motion=off] .mn-top,html[data-motion=off] .mn-f{animation:none}
