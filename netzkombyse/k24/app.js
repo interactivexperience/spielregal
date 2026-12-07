@@ -311,7 +311,7 @@
   const G = [['#einordnung .ein2-c', ':scope>li'], ['#kunden .gms', ':scope>.gm'], ['#kunden .gbr', ':scope>li'], ['#leistungen .lv-r', ':scope>.lv-p'],
     ['#neu-live .wst-l', ':scope>li'], ['#neu-live .wst-r', ':scope>li'], ['#referenzen .zs-tr', ':scope>.zs-cd'], ['#stimmen .vox', ':scope>*'], ['#team .tc-row', ':scope>.tc'],
     ['#team .tm-n', ':scope>button'], ['#partner .pt', ':scope>li'], ['#partner .aw-l', ':scope>li'], ['#faq .acc', ':scope>details'], ['#faq .fq2', ':scope>div'],
-    ['#foerderung .fo-w', '.kb-f'], ['#kontakt .kx-r', '.kb-f'], ['#kontakt .kx-s', ':scope>*'], ['footer.ft', ':scope>*']];
+    ['#foerderung .fo-w', '.kb-f'], ['#kontakt .kx2-c', ':scope>li'], ['footer.ft', ':scope>*']];
   const groups = [];
   G.forEach(([c, s]) => document.querySelectorAll(c).forEach(box => {
     const items = [...box.querySelectorAll(s)].filter(e => !e.hasAttribute('data-reveal') || box.querySelector('[data-reveal]') === e || true);
