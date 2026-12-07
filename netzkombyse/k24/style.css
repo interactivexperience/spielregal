@@ -958,3 +958,16 @@ html[data-motion=off] .totop{transition:none}
 @media(max-width:860px){.mn-p{grid-template-columns:1fr}.mn-t button .mt-c{display:none}}
 .mn-p i{opacity:1!important}
 @media(max-width:860px){.mn-t button[aria-selected=true]::after,.mn-t button::after{display:none!important}}
+
+/* Mi-Kommentare: alle Headlines stufenlos mit dem Viewport (eine Skala für alle Bereichs-Headlines);
+   Hero-Headline größer (Textspalte breiter), Möwe weiter rechts bis an den Rand, aber nie angeschnitten */
+:root{--fs-h2:clamp(1.45rem,.5rem + 3.3vw,4.6rem);--fs-h3:clamp(1.05rem,.75rem + 1.1vw,2rem)}
+h2,.h2s,.fq h2,.fo h2,.kx-r h2,.ein2-h,.vx-h h2{font-size:var(--fs-h2)!important}
+.ein2-a h3,.caps h3,.aw h3,.steps h3,.pl h3{font-size:var(--fs-h3)!important}
+@media(min-width:861px){
+  .hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}
+  .hero h1{font-size:clamp(1.6rem,4.55cqi,6.6rem)!important}
+  .hg{justify-self:end!important;margin-right:calc(var(--g) * -1 + 12px)!important;height:min(82svh,860px)!important}
+}
+@media(max-width:860px){.hero h1{font-size:clamp(1.1rem,7.6cqi,4.2rem)!important}}
+@media(min-width:861px){.hg{height:auto!important;width:min(calc(100% + var(--g) - 12px),calc(82svh * 832 / 1232))!important}}
