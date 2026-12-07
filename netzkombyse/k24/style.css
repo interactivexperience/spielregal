@@ -1007,3 +1007,25 @@ h2.mk,.h2s{max-width:30ch}
 .ein2-c h4{margin:0!important;font:700 1.02rem/1.35 Montserrat,sans-serif!important}
 .ein2-c h4::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--o);margin-right:.55em;vertical-align:.08em}
 @media(max-width:860px){.ein2-4{grid-template-columns:1fr!important}.ein2-4 li:nth-last-child(2){border-bottom:0!important}.ein2-a{grid-template-columns:1fr}.ein2-c li{grid-template-columns:1fr}}
+
+/* Mi-Kommentar: Aufbau-Animation für ALLE Elemente (außer Hero), nicht nur Headlines.
+   Einzelelemente (Karten, Listenpunkte, Zeilen) bekommen .rv und erscheinen gestaffelt, sobald ihre Gruppe ins Bild kommt.
+   Eigene CSS-Eigenschaft translate, damit vorhandene transform-Effekte (Karussell, Kippen, Hover) unberührt bleiben. */
+html[data-motion=on].js .rv{opacity:0;translate:0 40px}
+html[data-motion=on].js .rv.in{opacity:1;translate:0 0;transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--rd,0ms),translate 1s cubic-bezier(.2,.8,.2,1) var(--rd,0ms)}
+
+/* Mi-Kommentar Marken: „sieht wild aus, ohne Linien und Pillen“. Keine Konturschrift, keine Rahmenlinien,
+   keine Sterne, keine Branchen-Pillen: ruhige, gefüllte Namen in gedämpftem Ton, Branchen als schlichte Textzeile */
+.gms{border-block:0;padding:clamp(8px,2vh,20px) 0}
+.gm{font:700 clamp(1.5rem,1rem + 2.4vw,3.4rem)/1.25 Unbounded,Montserrat,sans-serif;letter-spacing:-.02em;color:color-mix(in srgb,var(--soft) 55%,transparent);-webkit-text-stroke:0}
+.gm+.gm{margin-top:0;-webkit-text-stroke:0}
+.gm-t{gap:clamp(2rem,4vw,4.5rem)}.gm-t>i{display:none}
+.gm .bn,.gm .bn:hover{-webkit-text-stroke:0}.gm .bn:hover{color:var(--ink)}
+.gbr{gap:.4rem clamp(1.2rem,2.6vw,2.4rem);margin-top:clamp(1.6rem,4vh,2.6rem)}
+.gbr a{min-height:44px;padding:0;border:0;border-radius:0;background:none!important;color:var(--soft)!important;font:600 clamp(.85rem,.8rem + .2vw,1rem)/1.2 Montserrat,sans-serif;transition:color .3s}
+.gbr a:hover{color:var(--o)!important}
+
+/* Mi-Kommentar Headlines: „schwer lesbar“. Lange Sätze in der breiten Unbounded lesen sich in 800 und enger Laufweite schlecht:
+   halbfett, normale Laufweite, mehr Zeilenabstand, kürzere Zeilen. Kurze Headlines (wermuth, Förderung) bleiben kräftig. */
+h2.mk,.h2s,.ein2-h,.vx-h h2,.fq h2{font-weight:500!important;letter-spacing:0!important;word-spacing:.04em;line-height:1.32!important;max-width:26ch}
+h2 .pill{padding:0 .32em;line-height:1.15}

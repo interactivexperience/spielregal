@@ -303,3 +303,26 @@
   new MutationObserver(req).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
   if (!on()) hs.forEach(h => h.classList.add('in'));
 })();
+
+/* Mi-Kommentar: Aufbau-Animation für alle Elemente außer dem Hero – Gruppen erscheinen Element für Element */
+(() => {
+  const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (!on()) return;
+  const G = [['#einordnung .ein2-c', ':scope>li'], ['#kunden .gms', ':scope>.gm'], ['#kunden .gbr', ':scope>li'], ['#leistungen .lv-r', ':scope>.lv-p'],
+    ['#neu-live .nl-s', ':scope>div'], ['#referenzen .zs-tr', ':scope>.zs-cd'], ['#stimmen .vox', ':scope>*'], ['#team .tc-row', ':scope>.tc'],
+    ['#team .tm-n', ':scope>button'], ['#partner .pt', ':scope>li'], ['#partner .aw-l', ':scope>li'], ['#faq .acc', ':scope>details'], ['#faq .fq2', ':scope>div'],
+    ['#foerderung .fo-w', '.kb-f'], ['#kontakt .kx-r', '.kb-f'], ['#kontakt .kx-s', ':scope>*'], ['footer.ft', ':scope>*']];
+  const groups = [];
+  G.forEach(([c, s]) => document.querySelectorAll(c).forEach(box => {
+    const items = [...box.querySelectorAll(s)].filter(e => !e.hasAttribute('data-reveal') || box.querySelector('[data-reveal]') === e || true);
+    if (!items.length) return;
+    [box, box.closest('[data-reveal]')].forEach(r => { if (r && r !== box.closest('section') && !r.matches('h2,p.lead,.lead')) { r.removeAttribute('data-reveal'); r.classList.remove('in'); } });
+    items.forEach((e, i) => { e.removeAttribute('data-reveal'); e.classList.add('rv'); e.style.setProperty('--rd', Math.min(i, 8) * 90 + 'ms'); });
+    groups.push([box, items]);
+  }));
+  const show = items => items.forEach((e, i) => { e.classList.add('in'); setTimeout(() => { e.classList.remove('rv', 'in'); e.style.removeProperty('--rd'); }, 1300 + Math.min(i, 8) * 90); });
+  const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const g = groups.find(x => x[0] === en.target); if (g) show(g[1]); io.unobserve(en.target); }), { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+  groups.forEach(([b]) => io.observe(b));
+  const off = () => { if (!on()) groups.forEach(([, it]) => it.forEach(e => e.classList.remove('rv', 'in'))); };
+  addEventListener('nk:motion', off); new MutationObserver(off).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+})();
