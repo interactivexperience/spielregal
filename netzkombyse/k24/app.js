@@ -308,7 +308,7 @@
 (() => {
   const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   if (!on()) return;
-  const G = [['#einordnung .ein2-c', ':scope>li'], ['#kunden .gms', ':scope>.gm'], ['#kunden .gbr', ':scope>li'], ['#leistungen .lv-r', ':scope>.lv-p'],
+  const G = [['#einordnung .ein2-c', ':scope>li'], ['#kunden .gms', ':scope>.gm'], ['#kunden .gbr', ':scope>li'], ['#kunden .gbx', ':scope>.gbr-l'], ['#leistungen .lv-r', ':scope>.lv-p'],
     ['#neu-live .wst-l', ':scope>li'], ['#neu-live .wst-r', ':scope>li'], ['#referenzen .zs-tr', ':scope>.zs-cd'], ['#stimmen .vox', ':scope>*'], ['#team .tc-row', ':scope>.tc'],
     ['#team .tm-n', ':scope>button'], ['#partner .pt', ':scope>li'], ['#partner .aw-l', ':scope>li'], ['#faq .acc', ':scope>details'], ['#faq .fq2', ':scope>div'],
     ['#foerderung .fo-w', '.kb-f'], ['#kontakt .kx2-c', ':scope>li'], ['footer.ft', ':scope>*']];
@@ -401,10 +401,10 @@
   const A = document.querySelectorAll('#kunden .gbr a'); if (!A.length) return;
   const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   A.forEach(a => {
-    const t = a.textContent.trim(); if (!t || a.querySelector('.gr')) return;
-    a.setAttribute('aria-label', a.getAttribute('aria-label') || t);
-    a.innerHTML = '<span class="gr" aria-hidden="true"><span></span><span></span></span>';
-    a.querySelectorAll('.gr>span').forEach(s => s.textContent = t);
+    const b = a.querySelector('b') || a, t = b.textContent.trim(); if (!t || a.querySelector('.gr')) return;
+    const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = t;
+    b.innerHTML = '<span class="gr" aria-hidden="true"><span></span><span></span></span>'; b.appendChild(sr);
+    b.querySelectorAll('.gr>span').forEach(s => s.textContent = t);
     a.addEventListener('pointerdown', e => {
       if (!on()) return;
       a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
@@ -417,4 +417,10 @@
       }
     });
   });
+})();
+/* wermuth: Smartphone zeigt passend zur Etappe Startseite oder Produktseite */
+(() => {
+  const sc = document.getElementById('wst-sc'), ph = document.querySelector('.wst-phw .ph'); if (!sc || !ph) return;
+  const sync = () => { const m = sc.querySelector('.wst-s.on')?.dataset.m || 'startseite'; ph.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.classList.contains('m-' + m))); };
+  new MutationObserver(sync).observe(sc, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
 })();
