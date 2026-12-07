@@ -268,3 +268,12 @@
   addEventListener('scroll', upd, { passive: true }); upd();
   if (b) b.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth' }); const f = document.querySelector('.hd a'); if (f) f.focus({ preventScroll: true }); });
 })();
+
+/* Menü wie die Referenzseite: Überschrift der Unterliste folgt dem gewählten Hauptpunkt, Unterliste gleitet beim Wechsel ein, Hauptpunkte gestaffelt */
+(() => {
+  const tabs = [...document.querySelectorAll('.mn-t [role=tab]')], h = document.querySelector('.mn-h'); if (!tabs.length || !h) return;
+  tabs.forEach((t, i) => t.style.setProperty('--i', i));
+  const upd = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (!t) return; h.textContent = t.textContent.trim();
+    const p = document.getElementById(t.getAttribute('aria-controls')); if (p && p.dataset.last !== '1') { document.querySelectorAll('.mn-p').forEach(x => { x.dataset.last = ''; x.classList.remove('sw'); }); p.dataset.last = '1'; void p.offsetWidth; p.classList.add('sw'); p.addEventListener('animationend', () => p.classList.remove('sw'), { once: true }); } };
+  new MutationObserver(upd).observe(document.querySelector('.mn-t'), { attributes: true, subtree: true, attributeFilter: ['aria-selected'] }); upd();
+})();

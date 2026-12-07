@@ -822,3 +822,52 @@ html[data-motion=off] .hd-logo .lw{transition:none}
 html[data-theme=light] .fab .thm,html[data-theme=light] .totop{box-shadow:0 8px 22px rgba(21,18,15,.16)}
 html[data-motion=off] .totop{transition:none}html[data-motion=off] .totop:hover svg{animation:none}
 @media(max-width:760px){.fab .thm{width:44px;height:44px}.totop{width:48px;height:48px}}
+
+/* Mi-Kommentare: „Projekt anfragen“ als Primärknopf (Orange), Menü ganz rechts; Bereichs-Tags (Einordnung, Marken …) entfernt */
+.hd-ask{background:var(--o);border-color:var(--o);color:#000}
+.hd-ask:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sec h2:first-child,.sec .wr>h2:first-of-type{margin-top:0}
+
+/* ===== Mi-Kommentar: Menü wie die Referenzseite (netzkombyse.de/labor): Welle läuft von rechts über den Bildschirm,
+   dann erscheinen die Einträge gestaffelt. Struktur: große Hauptpunkte links mit Linien, Unterpunkte rechts als ruhige Liste.
+   Pille-Anpassung: die Welle hat eine orange Vorderkante, die Fläche ist die Seitenfarbe (dunkel bzw. Creme). ===== */
+.mw{position:fixed;top:0;bottom:0;left:0;z-index:119;width:calc(100vw + 220px);pointer-events:none;transform:translate3d(100vw,0,0);visibility:hidden;transition:transform .85s cubic-bezier(.7,0,.2,1),visibility 0s .85s}
+html.menu-open .mw{transform:translate3d(-220px,0,0);visibility:visible;transition:transform .85s cubic-bezier(.7,0,.2,1)}
+.mw-e{position:absolute;top:0;bottom:0;left:0;width:220px;overflow:hidden}
+.mw-e span{position:absolute;inset:0;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y}
+.mw-a{background:var(--o);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='200'%3E%3Cpath d='M70 0Q34 50 70 100T70 200L220 200 220 0Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='200'%3E%3Cpath d='M70 0Q34 50 70 100T70 200L220 200 220 0Z'/%3E%3C/svg%3E");-webkit-mask-size:220px 200px;mask-size:220px 200px}
+.mw-b{background:var(--bg);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260'%3E%3Cpath d='M120 0Q72 65 120 130T120 260L220 260 220 0Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260'%3E%3Cpath d='M120 0Q72 65 120 130T120 260L220 260 220 0Z'/%3E%3C/svg%3E");-webkit-mask-size:220px 260px;mask-size:220px 260px}
+html[data-motion=on] .mw-a{animation:mwA 2.4s linear infinite}html[data-motion=on] .mw-b{animation:mwB 3.2s linear infinite}
+@keyframes mwA{to{-webkit-mask-position:0 200px;mask-position:0 200px}}@keyframes mwB{to{-webkit-mask-position:0 -260px;mask-position:0 -260px}}
+.mw-f{position:absolute;top:0;bottom:0;left:220px;right:0;background:var(--bg)}
+/* Menü selbst: durchsichtig über der Welle, Inhalt blendet erst ein, wenn die Welle da ist */
+.mn{background:transparent;clip-path:none!important;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+html.menu-open .mn{opacity:1;visibility:visible;transition:opacity .35s .45s}
+.mn-b{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(2rem,6vw,8rem);align-items:start}
+.mn-t{gap:0}
+.mn-t button{width:100%;justify-content:flex-start;align-items:center;gap:1.2rem;padding:clamp(.8rem,1.6vh,1.15rem) 0;border-bottom:1.5px solid var(--line);font-size:clamp(1.8rem,4.2vw,3.6rem);line-height:1;color:var(--soft);transform:none}
+.mn-t button::after{content:""!important;margin-left:auto!important;width:0!important;height:3px!important;border-radius:99px!important;background:var(--o)!important;transition:width .5s var(--ease)}
+.mn-t button[aria-selected=true]::after{width:2.6rem!important}
+.mn-t button:hover{transform:translateX(8px)}
+html.menu-open .mn-t button{animation:mnUp .6s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms + .5s)}
+@keyframes mnUp{from{opacity:0;transform:translateY(24px)}}
+.mn-h{display:flex;align-items:center;gap:.8rem;margin:0 0 1.2rem;font:700 .82rem Montserrat;letter-spacing:.04em;color:var(--o)}
+.mn-h::before{content:"";width:2.5rem;height:1.5px;background:var(--o)}
+.mn-p{display:grid;grid-template-columns:1fr;gap:.15rem}
+.mn-p a{grid-template-columns:1fr auto;padding:.8rem 1rem;margin:0 -1rem;border:0;border-left:2px solid transparent;border-radius:0 18px 18px 0;height:auto;transition:background .25s,border-color .25s,transform .2s}
+.mn-p b{font:700 1.08rem/1.3 Montserrat;letter-spacing:0}
+.mn-p span{font-size:.86rem}
+.mn-p i{width:22px;align-self:start;margin-top:.25rem;opacity:.45}
+.mn-p a:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);border-color:var(--o);color:var(--ink);transform:none}
+.mn-p a:hover span{color:var(--soft)}.mn-p a:hover b{color:var(--o)}.mn-p a:hover i{opacity:1;transform:translate(3px,-3px)}
+html.menu-open .mn-p:not([hidden]){animation:mnSide .5s var(--ease) both .6s}
+html.menu-open .mn-p:not([hidden]) li{animation:none}
+@keyframes mnSide{from{opacity:0;transform:translateX(16px)}}
+.mn-p.sw{animation:mnSide .4s var(--ease) both!important}
+.mn-f .mn-ask{background:var(--o);border-color:var(--o);color:#000}
+.mn-f span{margin-left:auto}
+html.menu-open .mn-f{animation:mnUp .6s var(--ease) both .75s}
+html[data-motion=off] .mw,html[data-motion=off] .mn{transition:none!important}
+html[data-motion=off] .mn *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.mw{transition:none!important}.mw-e span,.mn *{animation:none!important}}
+@media(max-width:860px){.mn-b{grid-template-columns:1fr}.mn-t{flex-direction:column}.mn-t button{font:800 clamp(1.5rem,7vw,2.2rem)/1 Unbounded,sans-serif;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:.7rem 0;background:none!important;color:var(--soft)!important}.mn-t button[aria-selected=true]{color:var(--ink)!important}.mn-t button[aria-selected=true]::after{display:block!important}.mn-f span{margin-left:0}}
