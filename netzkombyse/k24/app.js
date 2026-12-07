@@ -386,6 +386,8 @@
 })();
 /* Mi 7.12.: Ausgangslagen – die Zeile in Bildmitte (oder unter der Maus) wird zur orangen Pille */
 (() => {
+  /* Mi 7.12. abends: „zu unruhig“ – aktive Zeile abgeschaltet */
+  return;
   const L = [...document.querySelectorAll('#einordnung .ein2-c>li')]; if (!L.length) return;
   let hov = null, tk = false;
   const set = el => L.forEach(l => l.classList.toggle('on', l === el));
@@ -459,6 +461,7 @@
     marks.push({ el, kind, svg, path, seed: marks.length * 7.3 + 1, state: 0, t: 0 });
   };
   document.querySelectorAll('h1 .pill, h2 .pill, .nl-c .pill').forEach(p => add(p, 'p'));
+  /* Pillen-Kringel in Schriftfarbe, nur Wellen blau (Mi: „Pille nicht blau“) */
   document.querySelectorAll('.wv').forEach(w => add(w, 'w'));
   document.querySelectorAll('.hl-u').forEach(w => add(w, 'w'));
   if (!marks.length) return;
@@ -467,7 +470,7 @@
     const w = Math.max(10, r.width), sw = Math.max(2, Math.min(4, fs * .05));
     let h, d;
     if (m.kind === 'p') { h = r.height; d = pillPath(w, h, m.seed); m.svg.style.cssText = `left:0;top:0;width:${w}px;height:${h}px`; }
-    else { h = Math.max(8, fs * .26); d = wavePath(w, h, m.seed); m.svg.style.cssText = `left:0;top:calc(100% - ${f(h * .35)}px);width:${w}px;height:${h}px`; }
+    else { h = Math.max(8, fs * .26); d = wavePath(w, h, m.seed); m.svg.style.cssText = `left:0;top:${f(r.height / 2 + fs * .74 - h / 2)}px;width:${w}px;height:${h}px`; }
     m.svg.setAttribute('viewBox', `0 0 ${f(w)} ${f(h)}`); m.path.setAttribute('d', d); m.path.style.strokeWidth = sw;
     const L = m.path.getTotalLength(); m.L = L; m.path.style.strokeDasharray = `${f(L + 2)} ${f(L + 2)}`;
     m.path.style.transition = 'none'; m.path.style.strokeDashoffset = m.state === 2 || !on() ? 0 : f(L + 2);
