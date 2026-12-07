@@ -1290,3 +1290,31 @@ html[data-motion=off] .mw-e,html[data-motion=off] .mw-c{animation:none}
 html.menu-open .mn-b,html.menu-open .mn-top,html.menu-open .mn-f{animation:mnSurface 1s cubic-bezier(.2,.7,.2,1) both .6s}
 @keyframes mnSurface{0%{opacity:0;filter:blur(8px);translate:0 18px}60%{filter:blur(1px)}100%{opacity:1;filter:none;translate:0 0}}
 html[data-motion=off] .mn-b,html[data-motion=off] .mn-top,html[data-motion=off] .mn-f{animation:none}
+/* Mi 7.12.: Hero – Welle unter „mehr vorhaben.“, „mehr“ ohne Kreis */
+.hl-u{display:inline-flex;flex-direction:column;align-items:stretch;white-space:nowrap;position:relative}
+.hl-u>.word+.word{margin-left:.24em}
+.hl-u{flex-flow:row wrap}
+.hl-u .sq{flex-basis:100%;width:100%!important;margin:.06em 0 0!important}
+/* Mi 7.12.: Aufbau wie die Headlines – jedes Element steigt aus einer unsichtbaren Maske auf (außer Hero) */
+html[data-motion=on].js section:not(.hero) [data-reveal]:not(h2.mk):not(.ein2-h),html[data-motion=on].js footer [data-reveal],html[data-motion=on].js .rv{opacity:0;transform:none!important;translate:0 min(100%,90px);clip-path:inset(-40px -40px min(100%,90px) -40px)}
+html[data-motion=on].js section:not(.hero) [data-reveal]:not(h2.mk):not(.ein2-h).in,html[data-motion=on].js footer [data-reveal].in,html[data-motion=on].js .rv.in{opacity:1;translate:0 0;clip-path:inset(-40px -40px -40px -40px);transition:opacity .5s ease var(--d,var(--rd,0ms)),translate 1s cubic-bezier(.16,1,.3,1) var(--d,var(--rd,0ms)),clip-path 1s cubic-bezier(.16,1,.3,1) var(--d,var(--rd,0ms))}
+/* Mi 7.12.: Ausgangslagen lebendiger – große Zeilen mit Symbol, aktive Zeile wird zur orangen Pille */
+.ein2-a{align-items:start}
+.ein2-a>h3{font:500 var(--fs-h3,clamp(1.6rem,1.1rem + 1.8vw,2.8rem))/1.15 Unbounded,sans-serif!important;position:sticky;top:7rem}
+.ein2-c li{position:relative;grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"ic t" "ic p";column-gap:clamp(1rem,2vw,1.6rem)!important;row-gap:.45rem!important;padding:clamp(1.2rem,2.6vh,1.7rem) clamp(1rem,2vw,1.6rem)!important;margin:0 calc(-1 * clamp(1rem,2vw,1.6rem));border-top:1.5px solid var(--line)!important;border-radius:0;isolation:isolate;transition:color .45s}
+.ein2-c li:last-child{border-bottom:1.5px solid var(--line)}
+.ein2-c li::before{content:"";position:absolute;inset:-1.5px 0;z-index:-1;background:var(--o);border-radius:36px 36px 120px 36px;clip-path:inset(0 100% 0 0 round 36px 36px 120px 36px);transition:clip-path .7s cubic-bezier(.65,0,.25,1)}
+.ein2-c li.on::before{clip-path:inset(0 0 0 0 round 36px 36px 120px 36px)}
+.ein2-c li.on,.ein2-c li.on+li{border-color:transparent!important}
+.ein2-c h4{grid-area:t;font:500 clamp(1.2rem,.9rem + 1vw,1.9rem)/1.2 Unbounded,sans-serif!important;letter-spacing:0!important}
+.ein2-c h4::before{display:none!important}
+.ein2-c p{grid-area:p;max-width:52ch;font-size:clamp(.95rem,.9rem + .2vw,1.05rem)!important;transition:color .45s}
+.ein2-ic{grid-area:ic;align-self:start;width:clamp(48px,4.4vw,60px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--o);transition:background .45s,color .45s,rotate .7s cubic-bezier(.34,1.56,.64,1)}
+.ein2-ic svg{width:46%}
+.ein2-c li.on{color:#000}
+.ein2-c li.on p{color:rgba(0,0,0,.75)!important}
+.ein2-c li.on .ein2-ic{background:#000;color:var(--o);rotate:-12deg}
+@media(max-width:860px){.ein2-a>h3{position:static}.ein2-c li{margin:0 -.8rem;padding:1.1rem .8rem!important}}
+.hl-u{display:inline-block!important;position:relative}
+.hl-u .sq{position:absolute;left:0;top:100%;width:100%!important;margin:0!important}
+.hl-u>.word+.word{margin-left:0!important}

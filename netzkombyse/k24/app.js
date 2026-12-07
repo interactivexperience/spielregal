@@ -384,3 +384,15 @@
     if (now !== was) { was = now; run(now); }
   }).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();
+/* Mi 7.12.: Ausgangslagen – die Zeile in Bildmitte (oder unter der Maus) wird zur orangen Pille */
+(() => {
+  const L = [...document.querySelectorAll('#einordnung .ein2-c>li')]; if (!L.length) return;
+  let hov = null, tk = false;
+  const set = el => L.forEach(l => l.classList.toggle('on', l === el));
+  const upd = () => { tk = false; if (hov) return set(hov); const m = innerHeight * .55; let best = null, d = 1e9;
+    L.forEach(l => { const r = l.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; const c = Math.abs(r.top + r.height / 2 - m); if (c < d) { d = c; best = l; } });
+    const box = L[0].parentElement.getBoundingClientRect(); set(box.top < innerHeight * .75 && box.bottom > innerHeight * .25 ? best : null); };
+  const req = () => { if (!tk) { tk = true; requestAnimationFrame(upd); } };
+  L.forEach(l => { l.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hov = l; req(); } }); l.addEventListener('pointerleave', () => { hov = null; req(); }); });
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); upd();
+})();
