@@ -396,3 +396,25 @@
   L.forEach(l => { l.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hov = l; req(); } }); l.addEventListener('pointerleave', () => { hov = null; req(); }); });
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); upd();
 })();
+/* Mi 7.12.: Branchen – Wort rollt beim Hover in Orange nach, Welle läuft, Klick ploppt mit Funken */
+(() => {
+  const A = document.querySelectorAll('#kunden .gbr a'); if (!A.length) return;
+  const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  A.forEach(a => {
+    const t = a.textContent.trim(); if (!t || a.querySelector('.gr')) return;
+    a.setAttribute('aria-label', a.getAttribute('aria-label') || t);
+    a.innerHTML = '<span class="gr" aria-hidden="true"><span></span><span></span></span>';
+    a.querySelectorAll('.gr>span').forEach(s => s.textContent = t);
+    a.addEventListener('pointerdown', e => {
+      if (!on()) return;
+      a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
+      for (let i = 0; i < 8; i++) {
+        const d = document.createElement('i'); d.className = 'gbr-p'; d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px';
+        if (i % 3 === 1) d.style.background = 'var(--ink)';
+        document.body.appendChild(d);
+        const ang = (Math.PI * 2 * i) / 8 + Math.random() * .4, r = 28 + Math.random() * 22;
+        d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * r}px,${Math.sin(ang) * r}px) scale(.2)`, opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => d.remove();
+      }
+    });
+  });
+})();

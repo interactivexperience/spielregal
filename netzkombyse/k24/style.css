@@ -1318,3 +1318,40 @@ html[data-motion=on].js section:not(.hero) [data-reveal]:not(h2.mk):not(.ein2-h)
 .hl-u{display:inline-block!important;position:relative}
 .hl-u .sq{position:absolute;left:0;top:100%;width:100%!important;margin:0!important}
 .hl-u>.word+.word{margin-left:0!important}
+/* Mi 7.12.: in jeder Headline eine Pille und eine Welle unter der wichtigsten Aussage */
+.wv{position:relative;display:inline-block;white-space:nowrap}
+.wv-s{position:absolute;left:-.04em;right:-.04em;bottom:-.16em;width:calc(100% + .08em);height:.2em;overflow:visible;fill:none;stroke:var(--o);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.wv-s path{vector-effect:non-scaling-stroke;stroke-width:2.6}
+.sec-s .wv-s{stroke:#000}
+html[data-motion=on].js .wv-s path{stroke-dasharray:1;stroke-dashoffset:1}
+html[data-motion=on].js .in .wv-s path,html[data-motion=on].js .rv.in .wv-s path,html[data-motion=on].js h2:not([data-reveal]) .wv-s path{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s cubic-bezier(.65,0,.25,1) .55s}
+@media(prefers-reduced-motion:reduce){html.js .wv-s path{stroke-dashoffset:0!important;transition:none!important}}
+html[data-motion=off] .wv-s path{stroke-dashoffset:0!important}
+.ein2-h .pill{color:inherit}
+/* Mi 7.12.: Markenband wieder in der alten Type (Unbounded 800, groß, Kontur) – weiterhin ohne Sterne, Linien und Pillen */
+.gm{font:800 clamp(2.2rem,6.4vw,5.6rem)/1.1 Unbounded,Montserrat,sans-serif!important;letter-spacing:-.04em!important;color:transparent!important;-webkit-text-stroke:1.5px var(--soft)!important}
+.gm+.gm{margin-top:.15rem!important;-webkit-text-stroke-color:var(--o)!important}
+.gm .bn{-webkit-text-stroke:inherit!important}
+.gm .bn:hover{color:var(--o)!important;-webkit-text-stroke:1.5px var(--o)!important}
+/* Mi 7.12.: Branchen – verspieltere Hover- und Klick-Animation */
+.gbr a{position:relative;overflow:visible}
+.gbr .gr{position:relative;display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.gbr .gr>span{display:inline-block;transition:translate .55s cubic-bezier(.34,1.56,.64,1),rotate .55s cubic-bezier(.34,1.56,.64,1)}
+.gbr .gr>span+span{position:absolute;left:0;top:0;translate:0 110%;rotate:6deg;color:var(--o)}
+.gbr a:hover .gr>span:first-child,.gbr a:focus-visible .gr>span:first-child{translate:0 -110%;rotate:-6deg}
+.gbr a:hover .gr>span+span,.gbr a:focus-visible .gr>span+span{translate:0 0;rotate:0deg}
+.gbr a::after{content:"";position:absolute;left:0;right:0;bottom:.35rem;height:.32em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8'%3E%3Cpath d='M1 4c5-4 10 4 15 0s10-4 15 0 10 4 15 0 10-4 13 0' fill='none' stroke='%23FF6B1A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 50%/auto 100% repeat-x;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.65,0,.25,1)}
+.gbr a:hover::after,.gbr a:focus-visible::after{clip-path:inset(0 0 0 0);animation:gbrWave 1.2s linear infinite}
+@keyframes gbrWave{to{background-position:60px 50%}}
+.gbr a:active{scale:.9;transition:scale .1s}
+.gbr a.pop{animation:gbrPop .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes gbrPop{0%{scale:.88}55%{scale:1.12;rotate:-3deg}100%{scale:1;rotate:0deg}}
+.gbr-p{position:fixed;z-index:200;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--o);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.gbr .gr>span,.gbr a::after{transition:none!important;animation:none!important}.gbr a.pop{animation:none}}
+.gbr .gr{display:block;height:1.25em;line-height:1.25em;padding:0}
+.gbr .gr>span{display:block}
+#kxh{line-height:1.45!important}
+.gbr .gr>span+span{translate:0 140%}
+.gbr a:hover .gr>span:first-child,.gbr a:focus-visible .gr>span:first-child{translate:0 -140%}
+#kxh .pill{margin-top:.3em}
+#kxh .pill{margin-top:.55em;vertical-align:top}#kxh .wv-s{bottom:-.1em}
