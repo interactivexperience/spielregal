@@ -1377,3 +1377,32 @@ html[data-motion=off] .wv-s path{stroke-dashoffset:0!important}
 @media(max-width:1000px){.gbr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.gbr{grid-template-columns:1fr}}
 .wst-sc{aspect-ratio:1200/730!important}
+/* Fix: Masken-Aufbau als Animation – im Ruhezustand kein clip-path (sonst sieht der IntersectionObserver das Element nie) */
+html[data-motion=on].js section:not(.hero) [data-reveal]:not(h2.mk):not(.ein2-h),html[data-motion=on].js footer [data-reveal],html[data-motion=on].js .rv{opacity:0;translate:none;clip-path:none;transition:none!important}
+html[data-motion=on].js section:not(.hero) [data-reveal]:not(h2.mk):not(.ein2-h).in,html[data-motion=on].js footer [data-reveal].in,html[data-motion=on].js .rv.in{opacity:1;animation:mkRise 1s cubic-bezier(.16,1,.3,1) backwards var(--d,var(--rd,0ms))}
+@keyframes mkRise{from{opacity:0;translate:0 min(100%,90px);clip-path:inset(-40px -40px min(100%,90px) -40px)}25%{opacity:1}to{opacity:1;translate:0 0;clip-path:inset(-40px -40px -40px -40px)}}
+/* Mi 7.12.: Möwe im Footer, steht auf der Linie */
+.ft-hi{grid-template-columns:1fr auto auto!important;column-gap:clamp(1rem,3vw,3rem)!important;align-items:end!important;position:relative}
+.ft-mw{grid-row:1/3;grid-column:2;margin:0 0 calc(-1 * clamp(1.6rem,4vh,2.6rem) - 1px);align-self:end;line-height:0}
+.ft-mw img{display:block;height:clamp(150px,16vw,240px);width:auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.35));transform-origin:50% 100%}
+.ft-mw[data-mw=schlaf] img{height:clamp(120px,12vw,180px);animation:mwBreath 4.5s ease-in-out infinite}
+@keyframes mwBreath{50%{transform:scale(1.02,.985)}}
+.ft-clk,.ft-sm{grid-column:3}
+@media(prefers-reduced-motion:reduce){.ft-mw img{animation:none!important}}
+html[data-motion=off] .ft-mw img{animation:none}
+@media(max-width:700px){.ft-hi{grid-template-columns:1fr auto!important}.ft-moin{grid-column:1/-1}.ft-mw{grid-column:2;grid-row:2/4}.ft-clk,.ft-sm{grid-column:1}.ft-mw img{height:130px}}
+/* Mi 7.12.: linke Footer-Spalte hervorgehoben und aufgeräumt – orange Karte */
+.ft-a{align-self:start;background:var(--o);color:#000;padding:clamp(1.4rem,2.4vw,2rem);border-radius:23px 23px 78px 23px;display:flex;flex-direction:column;gap:1rem}
+.ft-a .ft-logo{margin:0!important;color:#000}
+.ft-a p{margin:0!important;color:#000!important;max-width:none}
+.ft-a .ft-ad{font:600 .95rem/1.6 Montserrat,sans-serif!important}
+.ft-ct{display:flex;flex-direction:column;gap:.15rem;font-size:.95rem}
+.ft-ct a,.ft-a .ft-rate a{color:#000!important;font-weight:700;text-decoration:none;min-height:30px!important;display:inline-flex!important;align-items:center}
+.ft-ct a:hover,.ft-a .ft-rate a:hover{text-decoration:underline;text-underline-offset:.2em}
+.ft-ct small{font-size:.78rem;color:rgba(0,0,0,.65)}
+.ft-a .ft-rate{margin:0!important;padding-top:1rem;border-top:1.5px solid rgba(0,0,0,.18)}
+.ft-a .ft-rate b{color:#000!important}
+.ft-a .ft-rate .rl{color:#000!important;font-weight:600!important}
+.ft-mw img[hidden]{display:none}
+.ft-a .ft-rate .rl,.ft-a .ft-rate a{border:0!important;outline:0;background:none!important}
+.ft-a .ft-rate>a:first-child{font-size:.85rem;gap:.45rem}

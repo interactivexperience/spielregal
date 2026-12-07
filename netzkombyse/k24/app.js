@@ -424,3 +424,12 @@
   const sync = () => { const m = sc.querySelector('.wst-s.on')?.dataset.m || 'startseite'; ph.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.classList.contains('m-' + m))); };
   new MutationObserver(sync).observe(sc, { subtree: true, attributes: true, attributeFilter: ['class'] }); sync();
 })();
+/* Mi 7.12.: Footer-Möwe je nach Hamburger Uhrzeit – schläft, trinkt Kaffee, isst Fischbrötchen oder arbeitet */
+(() => {
+  const f = document.querySelector('.ft-mw'); if (!f) return;
+  const pick = () => { const p = new Intl.DateTimeFormat('de-DE', { hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Berlin' }).formatToParts(new Date());
+    const h = +p.find(x => x.type === 'hour').value + +p.find(x => x.type === 'minute').value / 60;
+    return h < 6 || h >= 22 ? 'schlaf' : h < 10 ? 'kaffee' : h >= 12 && h < 14 ? 'mittag' : 'arbeit'; };
+  const set = () => { const k = pick(); f.dataset.mw = k; f.querySelectorAll('img').forEach(i => { const on = i.dataset.k === k; i.hidden = !on; }); };
+  set(); setInterval(set, 60000);
+})();
