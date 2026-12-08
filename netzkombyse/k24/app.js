@@ -441,6 +441,18 @@
   set(); setInterval(set, 60000);
 })();
 
+/* Mi 8.12.: Hero-Headline so groß wie möglich je Viewport: breiteste Zeile = Spaltenbreite, auf großen Bildschirmen zusätzlich so, dass Tag, Headline und Text in den ersten Bildschirm passen */
+(() => { const h = document.querySelector('.hero h1'), hero = h && h.closest('.hero'); if (!h) return;
+  const rs = () => [...h.querySelectorAll('.r')];
+  const fit = () => { h.style.removeProperty('font-size'); const fs = parseFloat(getComputedStyle(h).fontSize);
+    const lw = Math.max(...rs().map(r => { const rg = document.createRange(); rg.selectNodeContents(r); return rg.getBoundingClientRect().width; }));
+    const cw = h.clientWidth; if (!lw || !cw) return; let n = fs * cw / lw * .985;
+    if (innerWidth > 860) { const meta = hero.querySelector('.meta'), b = hero.querySelector('.hero-b');
+      const hh = h.getBoundingClientRect().height * n / fs, rest = (meta ? meta.offsetHeight : 0) + (b ? b.offsetHeight : 0) + 90;
+      const avail = innerHeight - 76 - 150; if (hh + rest > avail) n = Math.max(fs * .8, n * (avail - rest) / hh); }
+    n = Math.max(22, Math.min(n, 150)); h.style.setProperty('font-size', n.toFixed(1) + 'px', 'important'); };
+  fit(); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 100); }); })();
 /* Mi 7.12.: Pille und Welle werden wie von Hand gezeichnet, sobald das Wort sichtbar ist (Linien in Blau) */
 (() => {
   const root = document.documentElement, NS = 'http://www.w3.org/2000/svg';
@@ -493,7 +505,9 @@
     const r = m.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight * .9) return false;
     if (m.el.closest('.hero')) return performance.now() > 300;
     const ws = [...m.el.querySelectorAll('.w')];
-    if (ws.length) return ws.every(w => w.style.opacity !== '' && parseFloat(w.style.opacity) >= .99);
+    if (ws.length) { const tops = ws.map(w => w.getBoundingClientRect().top), host = hostOf(m), tol = parseFloat(getComputedStyle(host).fontSize) * .4;
+      const line = [...host.querySelectorAll('.w')].filter(w => tops.some(t => Math.abs(w.getBoundingClientRect().top - t) < tol));
+      return line.every(w => w.style.opacity !== '' && parseFloat(w.style.opacity) >= .99); }
     const anc = m.el.closest('h2.mk,[data-reveal],.rv'); if (anc && !anc.classList.contains('in')) return false;
     return true; };
   const delayOf = m => { if (m.el.querySelector('.w')) return 320;
