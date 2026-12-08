@@ -468,7 +468,7 @@
   const pillPath = (w, h, s) => { const r = h / 2, cx = w / 2, cy = h / 2, hw = w / 2 - r, P = [], N = 48, T = 1;
     for (let k = 0; k <= N; k++) { const t = k / N * T, a = -Math.PI * .62 + t * Math.PI * 2;
       const drift = Math.sin(t * Math.PI * 2 * 3 + s) * .9 + Math.sin(t * Math.PI * 2 * 2 + s * 2) * 1.1;
-      const ca = Math.cos(a), sa = Math.sin(a), q = Math.min(.42, 1.1 * h / w + .12);
+      const ca = Math.cos(a), sa = Math.sin(a), q = Math.min(.6, 1.5 * h / w + .2);
       const x = cx + (w / 2 + 3 + drift) * Math.sign(ca) * Math.pow(Math.abs(ca), q), y = cy + (h / 2 + 1.5 + drift * .5) * sa;
       P.push([x, y]); }
     return smooth(P); };
