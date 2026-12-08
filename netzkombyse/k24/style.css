@@ -2018,3 +2018,59 @@ ul.ein2-qd li:nth-child(3),ul.ein2-qd li:nth-child(4){justify-content:flex-start
 #team.tm-fl .tc-w,#team.tm-fl .tc-w.w6{background:#1a1a1a!important;box-shadow:none!important;border:0!important}
 #team.tm-fl .tc-row{width:auto!important;max-width:1280px!important;margin:0 auto!important;padding-inline:0!important}
 #team.tm-fl .tc:not(:has(.tc-w img)){display:none!important}
+
+/* Mi 8.12.: Menü öffnen/schließen ohne Glow und ohne mehrfarbige Elemente – nur die Hintergrund-Welle */
+.mw::before,.mw-c,.mw-a{display:none!important}
+
+/* Mi 8.12.: wermuth – Screenshots in den Vordergrund, Schnittstellen-Pillen kleiner und schlicht, Icons ohne Kreis */
+@media(min-width:1181px){.wst{grid-template-columns:11.5rem minmax(0,1fr) 11.5rem!important;column-gap:clamp(1.6rem,2.6vw,2.6rem)!important}}
+.wst-p button,.wst-r .wst-p button{min-height:40px!important;padding:.4rem .9rem!important;gap:.55rem!important;background:transparent!important;border:1px solid rgba(42,9,4,.28)!important;box-shadow:none!important;transform:none!important}
+.wst-p button:hover{background:rgba(0,0,0,.06)!important}
+.wst-p svg,.wst-p.on svg{width:18px!important;height:18px!important;padding:0!important;border-radius:0!important;background:none!important;color:currentColor!important}
+.wst-p b{font:600 .82rem/1.2 Montserrat,system-ui,sans-serif!important;letter-spacing:0!important}
+.wst-p small{font-size:.7rem!important}
+.sec-wm .wst-p.on button{background:#2A0904!important;border-color:#2A0904!important;color:#FFF4E8!important}
+.sec-wm .wst-p.on small{color:rgba(255,244,232,.7)!important}
+
+/* Mi 8.12.: Einordnung – Bausteine nur noch als Subtext unter der Headline (wie Labor-Referenz) */
+#einordnung .wr.ein2{display:block!important}
+#einordnung .ein2-sub{max-width:40rem;margin:1.2rem 0 0!important;color:var(--soft)}
+#einordnung .ein2-a{margin-top:clamp(3rem,8vh,5rem)!important}
+/* Mi 8.12.: Branchen-Titel kleiner, damit jeder in eine Zeile passt */
+.gbr a b{font-size:clamp(.95rem,.72rem + .55vw,1.25rem)!important;white-space:nowrap}
+
+/* Mi 8.12.: Markenband passender – ruhige Reihe echter Kundenlogos, einfarbig, langsam laufend (statt großer Kontur-Namen) */
+#kunden .gms{display:none!important}
+.lgb{overflow:hidden;margin-top:clamp(3rem,7vh,4.5rem);padding:1.6rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.lgb-t{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:clamp(2.5rem,5vw,4.5rem);width:max-content;animation:lgbRun 70s linear infinite}
+.lgb:hover .lgb-t{animation-play-state:paused}
+.lgb li{flex:none;display:flex;align-items:center;height:clamp(30px,3vw,40px)}
+.lgb img{display:block;height:100%;width:auto;max-width:150px;object-fit:contain;filter:brightness(0) invert(1);opacity:.55;transition:opacity .3s}
+html[data-theme=light] .lgb img{filter:brightness(0)}
+.lgb li span{font:600 clamp(.95rem,.8rem + .4vw,1.15rem)/1 Montserrat,system-ui,sans-serif;color:var(--ink);opacity:.55;white-space:nowrap;letter-spacing:.02em}
+.lgb li:hover img,.lgb li:hover span{opacity:1}
+@keyframes lgbRun{to{transform:translateX(calc(-50% - clamp(2.5rem,5vw,4.5rem)/2))}}
+html[data-motion=off] .lgb-t{animation:none}
+@media(prefers-reduced-motion:reduce){.lgb-t{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.lgb li[aria-hidden]{display:none}.lgb{-webkit-mask-image:none;mask-image:none}}
+
+/* Mi 8.12.: Partner-Logobereich kompakter */
+.pt2{grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr))!important;gap:.2rem!important;margin-top:clamp(1.2rem,3vh,1.8rem)!important;padding:clamp(.3rem,.8vw,.6rem)!important}
+.pt2 li{height:clamp(54px,5vw,66px)!important;padding:0 1rem!important}
+.pt2 .ptl{--h:clamp(16px,1.4vw,20px);height:var(--h)!important;width:min(100%,calc(var(--h) * var(--r)))!important;max-height:none!important}
+.pt2 li:nth-child(8) .ptl{--h:clamp(13px,1.2vw,17px)}
+.pt2 .ptt{font-size:clamp(.9rem,.8rem + .3vw,1.05rem)!important}
+#partner p.all{margin-top:1.2rem!important}
+
+/* Mi 8.12.: Team etwas größer, ruhig im Raster statt verspielt versetzt */
+#team.tm-fl .tc-row{grid-template-columns:repeat(auto-fill,minmax(clamp(150px,13vw,196px),1fr))!important;gap:2rem clamp(.8rem,1.4vw,1.2rem)!important}
+#team.tm-fl .tc:nth-child(n){--off:0px!important}
+#team.tm-fl .tc-n{font-size:.95rem}#team.tm-fl .tc-r{font-size:.78rem}
+@media(max-width:700px){#team.tm-fl .tc-row{grid-template-columns:repeat(2,1fr)!important;gap:1.6rem .8rem!important}}
+
+/* Mi 8.12.: Scroll-Hinweis als minimaler Anker, Text aus dem Kontext statt „Scrollen“ */
+a.sci-an .sci-r{width:26px;height:34px;transform-origin:50% 8%;animation:anSway 5s ease-in-out infinite}
+a.sci-an .sci-w{rotate:none!important;transition:none}
+a.sci-an .sci-t{letter-spacing:.08em}
+@keyframes anSway{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+html[data-motion=off] a.sci-an .sci-r{animation:none}
+@media(prefers-reduced-motion:reduce){a.sci-an .sci-r{animation:none}}
