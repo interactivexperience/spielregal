@@ -198,7 +198,7 @@
   const row = document.querySelector('[data-trow]'), cur = document.querySelector('[data-tcur]'); if (!row || !cur) return;
   const cards = [...row.querySelectorAll('.tc')];
   const idx = () => { const x = row.scrollLeft + parseFloat(getComputedStyle(row).paddingLeft); let b = 0, d = 1e9; cards.forEach((c, i) => { const dd = Math.abs(c.offsetLeft - x); if (dd < d) { d = dd; b = i; } }); return b; };
-  const upd = () => { cur.textContent = String(idx() + 1).padStart(2, '0'); };
+  const upd = () => { const k = idx(); cur.textContent = String(k + 1).padStart(2, '0'); cards.forEach((c, i) => c.classList.toggle('cur', i === k)); };
   row.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
   const go = k => { const i = Math.max(0, Math.min(cards.length - 1, idx() + k)); row.scrollTo({ left: cards[i].offsetLeft - parseFloat(getComputedStyle(row).paddingLeft), behavior: document.documentElement.dataset.motion === 'off' ? 'auto' : 'smooth' }); };
   document.querySelector('[data-tprev]')?.addEventListener('click', () => go(-1));
