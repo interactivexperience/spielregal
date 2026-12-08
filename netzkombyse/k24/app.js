@@ -299,14 +299,17 @@
   tilts.forEach(t => t.setAttribute('data-tilt', ''));
   let tk = false;
   const upd = () => { tk = false; const m = on(), H = innerHeight;
-    WS.forEach(([h, hw]) => { const r = h.getBoundingClientRect(), p = m ? cl((H * .9 - r.top) / (H * .5), 0, 1) : 1, n = hw.length; hw.forEach((w, i) => { w.style.opacity = m ? cl(p * (n + 3) - i, .18, 1).toFixed(2) : '1'; }); });
+    /* Mi 8.12.: statt Wort für Wort wie bei Apple: die ganze Headline gleitet beim Scrollen weich herein (an den Scroll gekoppelt) */
+    WS.forEach(([h, hw]) => { const r = h.getBoundingClientRect(), p = m ? cl((H * .96 - r.top) / (H * .34), 0, 1) : 1, e = 1 - Math.pow(1 - p, 3);
+      if (m) { h.style.setProperty('opacity', e.toFixed(3), 'important'); h.style.setProperty('transform', e < .999 ? `translate3d(0,${(56 * (1 - e)).toFixed(1)}px,0) scale(${(.97 + .03 * e).toFixed(4)})` : 'none', 'important'); } else { h.style.removeProperty('opacity'); h.style.removeProperty('transform'); }
+      hw.forEach(w => { w.style.opacity = e >= .999 || !m ? '1' : '0.99'; }); });
     if (big) { const r = big.getBoundingClientRect(), p = m ? cl((H * .9 - r.top) / (H * .55), 0, 1) : 1, n = ws.length; ws.forEach((w, i) => { w.style.opacity = m ? cl(p * (n + 2) - i, .18, 1).toFixed(2) : ''; }); }
     tilts.forEach(t => { if (!m) { t.style.transform = ''; return; } const r = t.getBoundingClientRect(), p = cl((H - r.top) / (H * .7), 0, 1), q = 1 - p;
       t.style.transform = q > .001 ? `perspective(1600px) translate3d(0,${(70 * q).toFixed(1)}px,0) rotateX(${(16 * q).toFixed(2)}deg)` : ''; }); };
   const req = () => { if (!tk) { tk = true; requestAnimationFrame(upd); } };
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); addEventListener('nk:motion', req); upd();
   new MutationObserver(req).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
-  if (!on()) hs.forEach(h => h.classList.add('in'));
+  hs.forEach(h => h.classList.add('in'));
 })();
 
 /* Mi-Kommentar: Aufbau-Animation für alle Elemente außer dem Hero – Gruppen erscheinen Element für Element */
