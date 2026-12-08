@@ -441,12 +441,9 @@
   const A = document.querySelectorAll('#kunden .gbr a'); if (!A.length) return;
   const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   A.forEach(a => {
-    const b = a.querySelector('b') || a, t = b.textContent.trim(); if (!t || a.querySelector('.gr')) return;
-    const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = t;
-    b.innerHTML = '<span class="gr" aria-hidden="true"><span></span><span></span></span>'; b.appendChild(sr);
-    b.querySelectorAll('.gr>span').forEach(s => s.textContent = t);
+    /* Mi 8.12.: Titel nicht animiert, kein versteckter Text – kein Roll-Text, keine Funken mehr */
     a.addEventListener('pointerdown', e => {
-      if (!on()) return;
+      return;
       a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop');
       for (let i = 0; i < 8; i++) {
         const d = document.createElement('i'); d.className = 'gbr-p'; d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px';

@@ -1994,3 +1994,28 @@ html[data-motion=off] .sci-r{animation:none}
 
 /* Mi 8.12.: Awards ohne Schatten */
 .aw-l img{filter:none!important}
+
+/* Mi 8.12.: Branchen-Titel ohne Animation, kein versteckter Text */
+.gbr a::after{display:none!important}
+.gbr a.pop{animation:none!important}
+
+/* Mi 8.12.: Einordnung ausgewogener und visueller – vier Bausteine als ein Quadrat aus vier Feldern, das Ergebnis sitzt als Scheibe in der Mitte und verbindet alle vier */
+@media(min-width:1000px){#einordnung .wr.ein2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34rem)!important;column-gap:clamp(2.5rem,6vw,6rem);align-items:center}
+  #einordnung .wr.ein2>.ein2-h{grid-column:1!important;grid-row:1;align-self:end}
+  #einordnung .wr.ein2>.ein2-s{grid-column:1!important;grid-row:2;align-self:start;margin-top:1.2rem!important}
+  #einordnung .wr.ein2>.ein2-vis{grid-column:2!important;grid-row:1/3}
+  #einordnung .wr.ein2>.ein2-a{grid-column:1/-1!important;grid-row:3}}
+.ein2-vis{position:relative;width:min(100%,34rem);aspect-ratio:1;margin:2rem 0 3.5rem}
+@media(min-width:1000px){.ein2-vis{margin:0}#einordnung .ein2-a{margin-top:clamp(3rem,8vh,5rem)}}
+ul.ein2-qd{list-style:none;margin:0;padding:0;position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+ul.ein2-qd li{position:relative;display:flex;flex-direction:column;gap:.7rem;padding:clamp(.9rem,2.2vw,1.6rem);background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+ul.ein2-qd li:nth-child(1){border-radius:var(--r-c,22px) 0 0 0}
+ul.ein2-qd li:nth-child(2){border-radius:0 var(--r-c,22px) 0 0;align-items:flex-end;text-align:right}
+ul.ein2-qd li:nth-child(3){border-radius:0 0 0 var(--r-c,22px);justify-content:flex-end}
+ul.ein2-qd li:nth-child(4){border-radius:0 0 var(--r-c,22px) 0;align-items:flex-end;justify-content:flex-end;text-align:right}
+ul.ein2-qd li:nth-child(3){flex-direction:column-reverse}ul.ein2-qd li:nth-child(4){flex-direction:column-reverse}
+ul.ein2-qd svg{width:clamp(26px,3vw,36px);height:auto;color:var(--o);flex:none}
+ul.ein2-qd b{font:500 clamp(.92rem,.7rem + .8vw,1.3rem)/1.2 Unbounded,sans-serif;max-width:9em;hyphens:manual}
+.ein2-vis .ein2-sum.ein2-dot{position:absolute!important;left:50%;top:50%;translate:-50% -50%;width:44%!important;aspect-ratio:1;margin:0!important;padding:1.1em!important;border:0!important;border-radius:50%;background:var(--o);color:#000!important;display:grid;place-items:center;text-align:center;font:800 clamp(.82rem,.55rem + .85vw,1.2rem)/1.2 Unbounded,sans-serif!important;box-shadow:0 0 0 clamp(6px,1vw,10px) var(--bg,#000)}
+@media(max-width:520px){ul.ein2-qd li{padding:.8rem}ul.ein2-qd b{font-size:.8rem}ul.ein2-qd svg{width:22px}.ein2-vis .ein2-sum.ein2-dot{width:46%!important;font-size:.74rem!important;padding:.6em!important}}
+ul.ein2-qd li:nth-child(3),ul.ein2-qd li:nth-child(4){justify-content:flex-start}
