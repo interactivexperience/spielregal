@@ -2074,3 +2074,12 @@ html[data-theme=dark] .hero{--sky:#16335C}
 section#leistungen .lv-p,section#leistungen .lv-p.on{background:transparent!important}
 section#team .tc,section#team .tc *{color:#0B1B36!important;--ink:#0B1B36}
 section#team .tc-p{color:var(--o)!important}
+/* Scroll-Indikator statt drehendem „Weiterlesen“ (Mi 8.12.) */
+.hero{position:relative}
+a.sci{position:absolute;left:50%;bottom:clamp(1rem,3vh,2rem);translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:.6rem;color:var(--ink);text-decoration:none;font:600 .7rem/1 Montserrat,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;z-index:3}
+.sci-l{position:relative;width:1.5px;height:56px;background:rgba(11,27,54,.22);overflow:hidden;border-radius:2px}
+.sci-l i{position:absolute;left:0;top:0;width:100%;height:40%;background:var(--o);border-radius:2px;animation:sciRun 1.8s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes sciRun{0%{transform:translateY(-100%)}100%{transform:translateY(260%)}}
+a.sci:hover{color:var(--o)}
+@media(prefers-reduced-motion:reduce){.sci-l i{animation:none;top:30%}}
+@media(max-width:700px){a.sci{display:none}}
