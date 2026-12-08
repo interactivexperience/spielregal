@@ -583,12 +583,15 @@
   const cl = (v, a, b) => Math.min(b, Math.max(a, v));
   const sel = 'main section:not(.hero) [data-reveal]:not(h2), main section:not(.hero) .rv:not(h2), footer [data-reveal], footer .rv';
   let els = [];
-  const collect = () => { els = [...document.querySelectorAll(sel)].filter(e => !e.closest('.hero') && !e.closest('[data-wst]') && !e.parentElement.closest('[data-reveal],.rv')).map(e => { const sib = e.parentElement ? [...e.parentElement.children].filter(c => c.matches('[data-reveal],.rv')) : []; return [e, Math.max(0, sib.indexOf(e))]; }); };
+  /* Mi 8.12.: en bloc wie bei Apple – alle Elemente eines Blocks (Sektion bzw. Footer) teilen einen Fortschritt, kein Versatz */
+  let grp = new Map();
+  const collect = () => { els = [...document.querySelectorAll(sel)].filter(e => !e.closest('.hero') && !e.closest('[data-wst]') && !e.parentElement.closest('[data-reveal],.rv')).map(e => [e, e.closest('section, footer')]); };
   collect(); root.classList.add('apl');
   let tk = false;
   const upd = () => { tk = false; const m = on(), H = innerHeight;
-    els.forEach(([e, i]) => { if (!m) { e.style.removeProperty('opacity'); e.style.removeProperty('transform'); return; }
-      const r = e.getBoundingClientRect(), p = cl((H * .98 - r.top) / (H * .3) - Math.min(i, 6) * .06, 0, 1), k = 1 - Math.pow(1 - p, 3);
+    grp = new Map(); els.forEach(([e, g]) => { const t = e.getBoundingClientRect().top - (parseFloat(e.style.transform.split(',')[1]) || 0); grp.set(g, Math.min(grp.has(g) ? grp.get(g) : 1e9, t)); });
+    els.forEach(([e, g]) => { if (!m) { e.style.removeProperty('opacity'); e.style.removeProperty('transform'); return; }
+      const p = cl((H * .98 - grp.get(g)) / (H * .3), 0, 1), k = 1 - Math.pow(1 - p, 3);
       e.style.setProperty('opacity', k.toFixed(3), 'important');
       e.style.setProperty('transform', k < .999 ? `translate3d(0,${(48 * (1 - k)).toFixed(1)}px,0)` : 'none', 'important'); }); };
   const req = () => { if (!tk) { tk = true; requestAnimationFrame(upd); } };
@@ -598,3 +601,7 @@
 })();
 /* Team-Variante: ?team=karten zeigt das alte Karussell */
 (() => { if (/[?&]team=karten/.test(location.search)) { const t = document.getElementById('team'); t && t.classList.remove('tm-fl'); } })();
+/* Mi 8.12.: Steuerrad im Scroll-Indikator dreht beim Scrollen mit */
+(() => { const w = document.querySelector('.sci-w'); if (!w) return; let tk = false;
+  const upd = () => { tk = false; w.style.setProperty('--hm', (scrollY * .45).toFixed(1) + 'deg'); };
+  addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); upd(); })();
