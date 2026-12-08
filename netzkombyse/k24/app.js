@@ -566,3 +566,10 @@
 (() => { const f = document.getElementById('tccau'); const svg = f && f.ownerSVGElement; if (!svg || !svg.pauseAnimations) return; const mq = matchMedia('(prefers-reduced-motion:reduce)');
   const upd = () => { (mq.matches || document.documentElement.dataset.motion === 'off') ? svg.pauseAnimations() : svg.unpauseAnimations(); };
   mq.addEventListener?.('change', upd); new MutationObserver(upd).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] }); upd(); })();
+
+/* Mi 8.12.: Variante gezeichnete Möwe (alte bleibt) – Umschalter unten links, gemerkt in localStorage */
+(() => { const r = document.documentElement, b = document.querySelector('[data-mwsw]'); if (!b) return;
+  const K = 'nk:moewe', set = v => { r.dataset.moewe = v; b.textContent = 'Möwe: ' + (v === 'gez' ? 'gezeichnet' : 'gerendert'); b.setAttribute('aria-pressed', v === 'gez'); try { localStorage.setItem(K, v); } catch (e) {} };
+  let v = 'gez'; try { v = localStorage.getItem(K) || 'gez'; } catch (e) {}
+  if (/[?&]moewe=(gez|alt)/.test(location.search)) v = RegExp.$1 === 'alt' ? 'alt' : 'gez';
+  set(v); b.addEventListener('click', () => set(r.dataset.moewe === 'gez' ? 'alt' : 'gez')); })();
