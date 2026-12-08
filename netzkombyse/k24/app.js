@@ -339,7 +339,7 @@
   const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   const P = [...W.querySelectorAll('.wst-p')].sort((a, b) => a.dataset.st - b.dataset.st), S = [...W.querySelectorAll('.wst-s')], G = [...W.querySelectorAll('.wst-prog i')];
   const dot = W.querySelector('.wst-dot'), br = W.querySelector('.wst-br'), dev = W.querySelector('.wst-dev');
-  const D = 4000; let cur = 0, t = null, vis = false, hold = false;
+  const D = 6500; let cur = 0, t = null, vis = false, hold = false;
   W.style.setProperty('--wd', D + 'ms');
   const fly = i => { if (!on() || !dot.animate) return; const b = P[i].querySelector('button').getBoundingClientRect(), d = dev.getBoundingClientRect(), r = br.getBoundingClientRect();
     if (b.width === 0) return; const left = b.left + b.width / 2 < r.left + r.width / 2;
@@ -381,7 +381,7 @@
       const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.id = 'wf' + p.dataset.st; g.append(path);
       [x0, x1].forEach((x, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', i ? y1 : y0); c.setAttribute('r', 2.2); c.setAttribute('class', 'wf-end'); g.append(c); });
       if (!rm()) for (let n = 0; n < 1; n++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 2); c.setAttribute('class', 'wf-dot');
-        const a = document.createElementNS(NS, 'animateMotion'); a.setAttribute('dur', '3.2s'); a.setAttribute('repeatCount', 'indefinite'); a.setAttribute('begin', (-n * .8).toFixed(1) + 's');
+        const a = document.createElementNS(NS, 'animateMotion'); a.setAttribute('dur', '5.5s'); a.setAttribute('repeatCount', 'indefinite'); a.setAttribute('begin', (-n * .8).toFixed(1) + 's');
         if (!left) { a.setAttribute('keyPoints', '1;0'); a.setAttribute('keyTimes', '0;1'); a.setAttribute('calcMode', 'linear'); }
         const m = document.createElementNS(NS, 'mpath'); m.setAttribute('href', '#wf' + p.dataset.st); a.append(m); c.append(a); g.append(c); }
       svg.append(g); }); };
