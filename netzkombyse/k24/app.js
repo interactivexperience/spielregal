@@ -576,3 +576,23 @@
   let v = 'gez'; try { v = localStorage.getItem(K) || 'gez'; } catch (e) {}
   if (/[?&]moewe=(gez|alt)/.test(location.search)) v = RegExp.$1 === 'alt' ? 'alt' : 'gez';
   set(v); b.addEventListener('click', () => set(r.dataset.moewe === 'gez' ? 'alt' : 'gez')); })();
+
+/* Mi 8.12.: Reveal wie bei Apple für alle Elemente (nicht nur Headlines): beim Scrollen gekoppelt einblenden und hochgleiten */
+(() => {
+  const root = document.documentElement, on = () => root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+  const sel = 'main section:not(.hero) [data-reveal]:not(h2), main section:not(.hero) .rv:not(h2), footer [data-reveal], footer .rv';
+  let els = [];
+  const collect = () => { els = [...document.querySelectorAll(sel)].filter(e => !e.closest('.hero') && !e.parentElement.closest('[data-reveal],.rv')).map(e => { const sib = e.parentElement ? [...e.parentElement.children].filter(c => c.matches('[data-reveal],.rv')) : []; return [e, Math.max(0, sib.indexOf(e))]; }); };
+  collect(); root.classList.add('apl');
+  let tk = false;
+  const upd = () => { tk = false; const m = on(), H = innerHeight;
+    els.forEach(([e, i]) => { if (!m) { e.style.removeProperty('opacity'); e.style.removeProperty('transform'); return; }
+      const r = e.getBoundingClientRect(), p = cl((H * .98 - r.top) / (H * .3) - Math.min(i, 6) * .06, 0, 1), k = 1 - Math.pow(1 - p, 3);
+      e.style.setProperty('opacity', k.toFixed(3), 'important');
+      e.style.setProperty('transform', k < .999 ? `translate3d(0,${(48 * (1 - k)).toFixed(1)}px,0)` : 'none', 'important'); }); };
+  const req = () => { if (!tk) { tk = true; requestAnimationFrame(upd); } };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); addEventListener('nk:motion', req);
+  new MutationObserver(req).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+  upd(); setTimeout(() => { collect(); upd(); }, 600);
+})();
