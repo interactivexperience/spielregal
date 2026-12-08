@@ -2013,3 +2013,64 @@ section.sec-wm a.nl-pl .nl-pt .w,section.sec-wm a.nl-pl span.w{color:#fff!import
 .hd{background:transparent!important}
 .hero{background:var(--sky);box-shadow:0 0 0 100vmax var(--sky);clip-path:inset(-200px -100vmax 0 -100vmax)}
 html[data-theme=dark] .hero{--sky:#16335C}
+/* ===================== K26 Hafen vereinheitlicht (Mi 8.12.: „alle Sektionen und Menü passend zum Stil“) =====================
+   Ein System: Marine-Linie 1.5px als Logbuch-Trenner, ein Akzent Kobalt, Flächen nur Elbhimmel (hell) und Marine (dunkel), keine Kapseln/Karten-Farbblöcke. */
+:root{--k26l:1.5px solid var(--navy,#0B1B36)}
+/* Laufband und rotierende Texte raus */
+.gms,.rot,.gbr-p{display:none!important}
+/* Leistungen: drei ruhige Spalten mit Linie oben statt farbiger Klappkarten */
+.lv-r{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(1.5rem,3vw,3rem)!important;height:auto!important;min-height:0!important}
+.lv-p,.lv-p.lv0,.lv-p.lv1,.lv-p.lv2{flex:none!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;background:transparent!important;color:var(--ink)!important;border-radius:0!important;padding:1.4rem 0 0!important;box-shadow:none!important;transform:none!important;overflow:visible!important;border-top:var(--k26l)!important}
+.lv-p::after,.lv-p::before{display:none!important}
+.lv-p *{color:var(--ink)!important}
+.lv-h,.lv-l,.lv-l2{display:none!important}
+.lv-c{display:block!important;position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;translate:none!important;max-height:none!important;height:auto!important;pointer-events:auto!important;padding:0!important;clip-path:none!important}
+.lv-c,.lv-c *{opacity:1!important;transform:none!important;translate:none!important;white-space:normal!important;width:auto!important;max-width:100%!important;min-width:0!important}
+.lv-w{font:500 clamp(1.6rem,1rem + 2vw,2.6rem)/1.1 Unbounded,sans-serif!important;margin:0 0 .8rem!important;letter-spacing:0!important}
+.lv-d{font-size:1rem!important;color:var(--soft,#4A5A72)!important;margin-bottom:1rem!important}
+.lv-c ul{display:block!important;columns:auto!important;list-style:none;padding:0;margin:0 0 1.2rem!important}
+.lv-c ul li{display:block!important;min-height:0!important;height:auto!important;padding:.5rem 0!important;border:0!important;border-bottom:1px solid rgba(11,27,54,.18)!important;border-radius:0!important;background:transparent!important;font-weight:500!important}
+.lv-c ul li::after,.lv-c ul li::before{display:none!important}
+.lv-a{display:flex!important;flex-wrap:wrap;gap:1rem}.lv-a a{font-weight:700;color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--o);text-decoration-thickness:2px;text-underline-offset:.3em;background:transparent!important;border:0!important;padding:0!important}
+.lv-a a svg{display:none}
+@media(max-width:860px){.lv-r{grid-template-columns:1fr!important}}
+/* Aktuell gefragt: Text statt Kapseln */
+.akt{display:block!important}.akt .pl{display:inline!important;padding:0!important;min-height:0!important;height:auto!important;border:0!important;background:transparent!important;font-weight:600!important;color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--o);text-decoration-thickness:2px;text-underline-offset:.3em}
+.akt .pl::after{display:none!important}.akt .pl+.pl::before{content:", ";text-decoration:none;display:inline-block;white-space:pre}
+/* wermuth: Schnittstellen als Logbuch-Zeilen, aktive in Kobalt */
+.sec-wm .wst-p button{background:transparent!important;color:var(--ink)!important;min-height:0!important;padding:.7rem 0!important;border:0!important;border-bottom:var(--k26l)!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+.sec-wm .wst-p button::after,.sec-wm .wst-p button::before{display:none!important}
+.sec-wm .wst-p svg,.sec-wm .wst-p .wst-ic{display:none!important}
+.sec-wm .wst-p.on button,.sec-wm .wst-p.on button *{color:var(--o)!important;background:transparent!important}
+.sec-wm .wst-p.on button{border-bottom-color:var(--o)!important}
+/* Ausgangslagen und FAQ: gleiche Zeilen, kein gefülltes offenes Feld */
+.ein2-acc details,.acc-l details,.acc details{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:var(--k26l)!important;padding-left:0!important;padding-right:0!important}
+.ein2-acc details[open],.acc-l details[open],.acc details[open]{background:transparent!important}
+.ein2-acc summary,.acc summary{padding-left:0!important;padding-right:0!important}
+.ein2-acc summary i,.acc summary i{background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important}
+.ein2-acc details[open] summary i,.acc details[open] summary i{background:var(--o)!important;border-color:var(--o)!important;color:#fff!important}
+.ein2-acc .fq-a,.acc .fq-a{padding-left:0!important}
+/* Team: helle Karten auf Elbhimmel, Linie statt dunkler Kasten */
+.tc,.tc.bk,.tc.cur{background:var(--sky)!important;box-shadow:none!important;border-radius:4px!important;rotate:0deg!important;border:0!important}
+.tc *{color:var(--ink)!important}
+.tc-w,.tc-w.w6{background:var(--sand)!important;border-radius:2px!important}
+.tc-w.w6::before,.tc-cau,.tc-w::after{display:none!important}
+.tc-w img{filter:none!important}
+.tc-n{border-bottom:var(--k26l)}
+/* Partner: keine graue Fläche */
+.pt2::before{display:none!important}.pt2 ul,.pt2 li{background:transparent!important}
+/* Kontakt: Zeilen mit Linie statt weißer Kapseln */
+.kx2-c a{background:transparent!important;border:0!important;border-bottom:var(--k26l)!important;border-radius:0!important;box-shadow:none!important;padding:.8rem 0!important}
+.kx2-c .kx2-i{background:transparent!important;color:var(--o)!important;border:0!important}
+/* Menü: Marine-Typo, Linien, aktiver Reiter Kobalt, keine Kapseln */
+.mn-t [role=tab]{background:transparent!important;border:0!important;border-bottom:var(--k26l)!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
+.mn-t [role=tab]::before,.mn-t [role=tab]::after{display:none!important}
+.mn-t [role=tab] .mt-w{color:var(--ink)!important;opacity:1!important}
+.mn-t [role=tab][aria-selected=true] .mt-w{color:var(--o)!important}
+.mn-t .mt-c{background:transparent!important;color:var(--o)!important}
+.mn-p a{border-radius:0!important;background:transparent!important;border-bottom:1px solid rgba(11,27,54,.18)!important}
+.mn-p a:hover b,.mn-p a:hover{color:var(--o)!important}
+#menu .mn-t [role=tab] .mt-w,#menu .mn-t [role=tab][aria-selected=true] .mt-w{border:0!important;background:transparent!important;box-shadow:none!important}
+section#leistungen .lv-p,section#leistungen .lv-p.on{background:transparent!important}
+section#team .tc,section#team .tc *{color:#0B1B36!important;--ink:#0B1B36}
+section#team .tc-p{color:var(--o)!important}
