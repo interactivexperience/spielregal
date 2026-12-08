@@ -453,12 +453,12 @@
       d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }
     return d; };
   /* Pille wie mit dem Stift umkreist: etwas mehr als eine Runde, Radius driftet, Ende läuft über den Anfang hinaus */
-  const pillPath = (w, h, s) => { const r = h / 2, cx = w / 2, cy = h / 2, hw = w / 2 - r, P = [], N = 46, T = 1.16;
+  const pillPath = (w, h, s) => { const r = h / 2, cx = w / 2, cy = h / 2, hw = w / 2 - r, P = [], N = 48, T = 1;
     for (let k = 0; k <= N; k++) { const t = k / N * T, a = -Math.PI * .62 + t * Math.PI * 2;
-      const drift = -1.6 + 4.2 * (t / T) + Math.sin(t * 9 + s) * .9 + Math.sin(t * 3.3 + s * 2) * 1.2;
+      const drift = Math.sin(t * Math.PI * 2 * 3 + s) * .9 + Math.sin(t * Math.PI * 2 * 2 + s * 2) * 1.1;
       const ca = Math.cos(a), sa = Math.sin(a), q = Math.min(.42, 1.1 * h / w + .12);
       const x = cx + (w / 2 + 3 + drift) * Math.sign(ca) * Math.pow(Math.abs(ca), q), y = cy + (h / 2 + 1.5 + drift * .5) * sa;
-      P.push([x, y - (t / T) * 2.4]); }
+      P.push([x, y]); }
     return smooth(P); };
   /* gleichmäßige Welle: reine Sinusform, ganze Zahl von Bögen über die Wortbreite */
   const wavePath = (w, h) => { const a = Math.max(2, h * .3), n = Math.max(2, Math.round(w / Math.max(18, h * 2.6))), P = [], N = n * 8;
