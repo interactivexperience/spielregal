@@ -365,6 +365,32 @@
   addEventListener('nk:motion', () => go(cur, 'init'));
   go(0, 'init');
 })();
+/* Mi 8.12.: Datenfluss sichtbar machen – Linien von jeder Schnittstelle zum Browser, Punkte fließen links hinein und rechts hinaus */
+(() => {
+  const W = document.querySelector('[data-wst]'); if (!W) return; const br = W.querySelector('.wst-br'); if (!br) return;
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'wst-flow'); svg.setAttribute('aria-hidden', 'true'); W.prepend(svg);
+  const P = [...W.querySelectorAll('.wst-p')];
+  const rm = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const build = () => { svg.innerHTML = ''; if (innerWidth <= 1180) return;
+    const w = W.getBoundingClientRect(), b = br.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${w.width} ${w.height}`);
+    P.forEach(p => { const r = p.querySelector('button').getBoundingClientRect(); if (!r.width) return; const left = !!p.closest('.wst-l'), k = +p.dataset.st % 3;
+      const x0 = (left ? r.right : r.left) - w.left, y0 = r.top + r.height / 2 - w.top;
+      const x1 = (left ? b.left + 2 : b.right - 2) - w.left, y1 = b.top - w.top + b.height * (.3 + k * .2);
+      const dx = (x1 - x0) * .55, d = `M${x0.toFixed(1)} ${y0.toFixed(1)}C${(x0 + dx).toFixed(1)} ${y0.toFixed(1)} ${(x1 - dx).toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      const g = document.createElementNS(NS, 'g'); g.dataset.st = p.dataset.st; g.setAttribute('class', 'wf' + (p.classList.contains('on') ? ' on' : ''));
+      const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.id = 'wf' + p.dataset.st; g.append(path);
+      [x0, x1].forEach((x, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', i ? y1 : y0); c.setAttribute('r', 3.5); c.setAttribute('class', 'wf-end'); g.append(c); });
+      if (!rm()) for (let n = 0; n < 3; n++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 3); c.setAttribute('class', 'wf-dot');
+        const a = document.createElementNS(NS, 'animateMotion'); a.setAttribute('dur', '2.4s'); a.setAttribute('repeatCount', 'indefinite'); a.setAttribute('begin', (-n * .8).toFixed(1) + 's');
+        if (!left) { a.setAttribute('keyPoints', '1;0'); a.setAttribute('keyTimes', '0;1'); a.setAttribute('calcMode', 'linear'); }
+        const m = document.createElementNS(NS, 'mpath'); m.setAttribute('href', '#wf' + p.dataset.st); a.append(m); c.append(a); g.append(c); }
+      svg.append(g); }); };
+  const mark = () => svg.querySelectorAll('.wf').forEach(g => g.classList.toggle('on', !!W.querySelector(`.wst-p.on[data-st="${g.dataset.st}"]`)));
+  new MutationObserver(mark).observe(W, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  let t; const re = () => { clearTimeout(t); t = setTimeout(build, 120); };
+  addEventListener('resize', re); addEventListener('nk:motion', re); (document.fonts ? document.fonts.ready : Promise.resolve()).then(re); setTimeout(build, 1800);
+  new IntersectionObserver(es => { if (es[0].isIntersecting) re(); }).observe(W);
+})();
 /* Mi 7.12.: Menü öffnet/schließt wie Wasser – Wellenverzerrung, die ausklingt */
 (() => {
   const root = document.documentElement, d = document.getElementById('mwrip-d'), t = document.getElementById('mwrip-t');
