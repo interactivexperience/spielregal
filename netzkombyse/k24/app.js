@@ -596,3 +596,5 @@
   new MutationObserver(req).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
   upd(); setTimeout(() => { collect(); upd(); }, 600);
 })();
+/* Team-Variante: ?team=karten zeigt das alte Karussell */
+(() => { if (/[?&]team=karten/.test(location.search)) { const t = document.getElementById('team'); t && t.classList.remove('tm-fl'); } })();

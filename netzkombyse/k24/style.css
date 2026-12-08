@@ -1948,3 +1948,31 @@ html.apl section:not(.hero) [data-reveal],html.apl section:not(.hero) .rv,html.a
 /* Mi 8.12.: Branchen-Titel ohne Roll-Animation */
 .gbr .gr>span+span{display:none!important}
 .gbr .gr>span,.gbr a:hover .gr>span,.gbr a:focus-visible .gr>span{translate:none!important;transition:none!important;animation:none!important}
+/* Mi 8.12.: Sterne unter der Zahl, genau so breit wie die Zahl */
+#stimmen .vx-n{display:inline-grid!important;grid-template-columns:auto!important;justify-items:stretch!important;gap:.15em!important;align-items:start!important}
+#stimmen .vx-n .vx-st{display:block!important;width:100%!important;text-align:justify!important;text-align-last:justify!important;letter-spacing:0!important;font-size:clamp(1rem,.7rem + 1vw,1.6rem)!important;line-height:1!important;margin:0!important;white-space:normal!important}
+/* Mi 8.12.: Team-Alternative „floatig, hanseatisch“ – Postkarten treiben leicht versetzt wie Boote im Hafen */
+#team.tm-fl .tm-n{display:none!important}
+#team.tm-fl .tc-row{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:clamp(1.2rem,2.4vw,2.4rem) clamp(1rem,2vw,2rem)!important;overflow:visible!important;padding:1rem var(--g,1.5rem) 4rem!important;scroll-snap-type:none!important;max-width:1320px;margin:0 auto!important;transform:none!important}
+#team.tm-fl .tc,#team.tm-fl .tc.cur,#team.tm-fl .tc.bk{flex:0 0 clamp(150px,17vw,228px)!important;width:auto!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;background:#F7F4EE!important;color:#0B1B36!important;border:0!important;border-radius:3px!important;padding:10px 10px 14px!important;box-shadow:0 18px 30px -18px rgba(0,0,0,.65),0 2px 0 rgba(255,255,255,.04) inset!important;rotate:var(--rt,0deg)!important;margin-top:var(--off,0px)!important;cursor:default;display:flex!important;flex-direction:column!important;gap:.5rem!important;transition:rotate .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s!important;opacity:1}
+#team.tm-fl .tc *{color:#0B1B36!important}
+#team.tm-fl .tc-p,#team.tm-fl .tc-z,#team.tm-fl .tc-m,#team.tm-fl .tc-bk,#team.tm-fl .tc-d,#team.tm-fl .tc-cau{display:none!important}
+#team.tm-fl .tc-w,#team.tm-fl .tc-w.w6{order:1;position:relative;width:100%!important;height:auto!important;aspect-ratio:4/5!important;background:#DCE6EE!important;border-radius:2px!important;overflow:hidden!important;margin:0!important;transform:none!important}
+#team.tm-fl .tc-w::before,#team.tm-fl .tc-w::after{display:none!important}
+#team.tm-fl .tc-w img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 12%!important;filter:grayscale(1) contrast(1.05)!important;transition:filter .5s!important;transform:none!important}
+#team.tm-fl .tc-n{order:2;font:700 .92rem/1.2 Montserrat,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;margin:.25rem 0 0!important;text-align:left!important}
+#team.tm-fl .tc-r{order:3;font:500 .78rem/1.3 Montserrat,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#4A5A72!important;margin:0!important;text-align:left!important;border-top:1px solid rgba(11,27,54,.15);padding-top:.4rem}
+#team.tm-fl .tc:hover,#team.tm-fl .tc:focus-visible{rotate:0deg!important;box-shadow:0 26px 40px -18px rgba(0,0,0,.75)!important}
+#team.tm-fl .tc:hover .tc-w img,#team.tm-fl .tc:focus-visible .tc-w img{filter:none!important}
+#team.tm-fl .tc:nth-child(4n+1){--rt:-1.6deg;--off:0px;--bd:0s}
+#team.tm-fl .tc:nth-child(4n+2){--rt:1.2deg;--off:48px;--bd:-1.7s}
+#team.tm-fl .tc:nth-child(4n+3){--rt:-.6deg;--off:14px;--bd:-3.1s}
+#team.tm-fl .tc:nth-child(4n+4){--rt:1.8deg;--off:62px;--bd:-4.4s}
+@keyframes tmBob{0%,100%{translate:0 0}50%{translate:0 -9px}}
+html[data-motion=on] #team.tm-fl .tc{animation:tmBob 6.2s ease-in-out infinite var(--bd,0s)!important}
+html[data-motion=on] #team.tm-fl .tc:hover{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#team.tm-fl .tc{animation:none!important}}
+@media(max-width:700px){#team.tm-fl .tc,#team.tm-fl .tc.cur{flex-basis:calc(50% - .6rem)!important}#team.tm-fl .tc:nth-child(2n){--off:28px}#team.tm-fl .tc:nth-child(2n+1){--off:0px}}
+#team.tm-fl .tc-row{align-items:flex-start!important}
+#team.tm-fl .tc{justify-content:flex-start!important}
+#team.tm-fl .tc-r{display:block!important;text-align:left!important}
