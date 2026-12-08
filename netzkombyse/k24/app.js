@@ -379,9 +379,9 @@
       const dx = (x1 - x0) * .55, d = `M${x0.toFixed(1)} ${y0.toFixed(1)}C${(x0 + dx).toFixed(1)} ${y0.toFixed(1)} ${(x1 - dx).toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
       const g = document.createElementNS(NS, 'g'); g.dataset.st = p.dataset.st; g.setAttribute('class', 'wf' + (p.classList.contains('on') ? ' on' : ''));
       const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.id = 'wf' + p.dataset.st; g.append(path);
-      [x0, x1].forEach((x, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', i ? y1 : y0); c.setAttribute('r', 3.5); c.setAttribute('class', 'wf-end'); g.append(c); });
-      if (!rm()) for (let n = 0; n < 3; n++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 3); c.setAttribute('class', 'wf-dot');
-        const a = document.createElementNS(NS, 'animateMotion'); a.setAttribute('dur', '2.4s'); a.setAttribute('repeatCount', 'indefinite'); a.setAttribute('begin', (-n * .8).toFixed(1) + 's');
+      [x0, x1].forEach((x, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', i ? y1 : y0); c.setAttribute('r', 2.2); c.setAttribute('class', 'wf-end'); g.append(c); });
+      if (!rm()) for (let n = 0; n < 1; n++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 2); c.setAttribute('class', 'wf-dot');
+        const a = document.createElementNS(NS, 'animateMotion'); a.setAttribute('dur', '3.2s'); a.setAttribute('repeatCount', 'indefinite'); a.setAttribute('begin', (-n * .8).toFixed(1) + 's');
         if (!left) { a.setAttribute('keyPoints', '1;0'); a.setAttribute('keyTimes', '0;1'); a.setAttribute('calcMode', 'linear'); }
         const m = document.createElementNS(NS, 'mpath'); m.setAttribute('href', '#wf' + p.dataset.st); a.append(m); c.append(a); g.append(c); }
       svg.append(g); }); };
