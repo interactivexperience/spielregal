@@ -352,7 +352,11 @@
     G.forEach((g, k) => { g.classList.toggle('done', k < i); g.classList.remove('on'); }); void W.offsetWidth; if (on() && vis) G[i].classList.add('on'); else G[i].classList.add('done');
     const ul = P[i].parentElement; if (innerWidth <= 1180 && user !== 'init') ul.scrollTo({ left: P[i].offsetLeft - 20, behavior: on() ? 'smooth' : 'auto' });
     fly(i); plan(); };
-  const plan = () => { clearTimeout(t); if (on() && vis && !hold) t = setTimeout(() => go(cur + 1), D); };
+  let stop = false; const plan = () => { clearTimeout(t); if (on() && vis && !hold && !stop) t = setTimeout(() => go(cur + 1), D); };
+  /* Mi 8.12.: runde Steuerknöpfe wie in der Referenz (zurück, Pause/Weiter, vor) */
+  const C = W.querySelector('.wst-ctl'); if (C) C.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c;
+    if (c === 'prev') go(cur - 1, true); else if (c === 'next') go(cur + 1, true);
+    else { stop = !stop; b.setAttribute('aria-pressed', stop); b.setAttribute('aria-label', stop ? 'Abspielen' : 'Pause'); W.classList.toggle('stopped', stop); if (stop) { clearTimeout(t); G[cur].classList.remove('on'); G[cur].classList.add('done'); } else go(cur, true); } });
   P.forEach((p, k) => p.querySelector('button').addEventListener('click', () => go(k, true)));
   const pause = v => { hold = v; W.classList.toggle('paused', v); if (v) clearTimeout(t); else plan(); };
   dev.addEventListener('mouseenter', () => pause(true)); dev.addEventListener('mouseleave', () => pause(false));

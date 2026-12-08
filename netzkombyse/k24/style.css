@@ -1544,3 +1544,43 @@ h2.mk,.h2s,.ein2-h,.vx-h h2,.fq h2{max-width:30ch}
 .ein2-c h4{font-size:clamp(1.05rem,.8rem + .65vw,1.4rem)!important}
 .ein2-4 b{font-size:clamp(.95rem,.75rem + .55vw,1.25rem)!important}
 @media(max-width:600px){.ein2-4 b{font-size:.95rem!important}}
+/* Mi 8.12.: wermuth.de-Link groß und prominent (Wort-Spans erbten die .45em des Pfeils) */
+.nl2 h2 a span:not([aria-hidden]){font-size:inherit!important;vertical-align:baseline!important}
+.nl2 h2 a{display:inline-flex;align-items:center;gap:.18em;white-space:nowrap}
+.nl2 h2 a>span[aria-hidden]{font-size:.42em!important;vertical-align:0!important;display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#000;color:var(--o);letter-spacing:0;transition:transform .35s var(--bounce)}
+.nl2 h2 a:hover{text-decoration:none!important}.nl2 h2 a:hover>span[aria-hidden]{transform:translate(.08em,-.08em) rotate(-8deg)}
+/* Mi 8.12.: „Aktuell gefragt“-Pillen: kein leerer Rasterplatz rechts, feinere Kontur */
+.akt .pl{display:inline-flex!important;gap:0!important;padding:.5rem 1rem!important;border-width:1px!important;border-color:var(--line)!important}
+.akt .pl:hover{border-color:var(--o)!important}
+/* Mi 8.12.: wermuth-Sektion nach Referenz „Nebula“: Verlauf Tiefrot → Orange → Sand, helle Schrift oben, Geisterwort hinter der Bühne, Meta-Zeile, runde Steuerknöpfe */
+.sec-wm{--ink:#FFF4E8;--soft:rgba(255,244,232,.82);--line:rgba(255,244,232,.4);color:var(--ink);position:relative;isolation:isolate;
+  background:radial-gradient(70% 45% at 0% 0%,#4A0003 0%,rgba(74,0,3,0) 70%),radial-gradient(60% 40% at 100% 8%,#8E0E06 0%,rgba(142,14,6,0) 70%),linear-gradient(180deg,#A3160A 0%,#D8380E 22%,#EE5A17 42%,#F07A2E 60%,#EDA466 80%,#E9CB96 100%)!important}
+.sec-wm .wv-s,.sec-wm .hd-w,.sec-wm .hd-p{stroke:var(--ink)!important}.sec-wm .pill{border-color:var(--ink)}
+.nl-meta{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0 0 clamp(2.5rem,7vh,5rem);font-size:.85rem;line-height:1.35}
+.nl-meta dt{opacity:.62;font-weight:400}.nl-meta dd{margin:0;font-weight:600}
+.nl-meta>div:last-child{text-align:right}
+.sec-wm .nl2 h2 .w{background:linear-gradient(180deg,#FFF8F0 30%,rgba(255,236,220,.62) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-wm .nl2 h2 a>span[aria-hidden]{background:var(--ink);color:#B4200B}
+.sec-wm .nl2-b p{color:var(--soft)}.sec-wm .nl2-b .nl-c{color:var(--ink)}
+.wm-gh{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:-1;margin:0;pointer-events:none;white-space:nowrap;font:800 clamp(5rem,22vw,22rem)/1 Unbounded,Montserrat,sans-serif;letter-spacing:-.04em;color:rgba(255,240,226,.26)}
+.wst{isolation:isolate}
+/* untere Hälfte liegt auf hellem Sand: dunkle Schrift für Etappen und Fortschritt */
+.sec-wm .wst-p button{color:#2A0904}.sec-wm .wst-p small{color:rgba(42,9,4,.7)}
+.sec-wm .wst-prog i{background:rgba(42,9,4,.22)}.sec-wm .wst-prog b{background:#2A0904}
+.wst-ctl{grid-column:1/-1;justify-self:center;display:flex;gap:.7rem;margin-top:.4rem}
+.wst-ctl button{width:58px;height:58px;border-radius:50%;border:0;background:#F3E5D3;color:#C8320C;display:grid;place-items:center;cursor:pointer;transition:transform .3s var(--bounce),background .3s}
+.wst-ctl button:hover{transform:scale(1.08);background:#fff}.wst-ctl svg{width:22px;height:22px}
+.wst-ctl .i-pl{display:none}.wst.stopped .wst-ctl .i-pl{display:block}.wst.stopped .wst-ctl .i-pa{display:none}
+@media(max-width:860px){.nl-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.nl-meta>div:last-child{text-align:left}.wm-gh{top:38%;font-size:30vw}.wst-ctl button{width:50px;height:50px}}
+.sec-wm .nl2 h2 a>span[aria-hidden] .w,.sec-wm .nl2 h2 a>span[aria-hidden]{-webkit-background-clip:border-box;background-clip:border-box;color:#B4200B!important}
+.sec-wm .nl2 h2 a>span[aria-hidden] .w{background:none!important}
+.sec-wm .wst-p.on button{color:var(--o)}.sec-wm .wst-p.on small{color:rgba(255,244,232,.75)}
+.wm-gh{font-size:14.5vw;top:60%}
+@media(max-width:860px){.wm-gh{font-size:22vw;top:40%}}
+@media(max-width:1180px){.wst-ctl{order:6}}
+/* Mi 8.12.: Teamkarten-Hintergründe wie Referenz: weiche, verschwommene Rot-Orange-Flächen auf fast Schwarz (drei Varianten im Wechsel) */
+.tc-w.w6{background:#160202!important;overflow:hidden;isolation:isolate}
+.tc-w.w6::before{content:"";position:absolute;inset:-18%;z-index:0;filter:blur(26px);pointer-events:none;
+  background:radial-gradient(38% 34% at 30% 38%,#E8291A 0,rgba(232,41,26,0) 100%),radial-gradient(40% 36% at 64% 74%,#FF6A1A 0,rgba(255,106,26,0) 100%),radial-gradient(22% 20% at 24% 86%,#FFB066 0,rgba(255,176,102,0) 100%),radial-gradient(50% 40% at 92% 8%,#060000 0,rgba(6,0,0,0) 100%)}
+.tc:nth-child(3n+2) .tc-w.w6::before{background:radial-gradient(40% 34% at 76% 22%,#FF7A22 0,rgba(255,122,34,0) 100%),radial-gradient(42% 38% at 24% 58%,#D91E12 0,rgba(217,30,18,0) 100%),radial-gradient(24% 22% at 84% 72%,#FFC06A 0,rgba(255,192,106,0) 100%),radial-gradient(45% 40% at 6% 6%,#050000 0,rgba(5,0,0,0) 100%)}
+.tc:nth-child(3n) .tc-w.w6::before{background:radial-gradient(44% 36% at 50% 30%,#C81E10 0,rgba(200,30,16,0) 100%),radial-gradient(38% 34% at 28% 84%,#F45A16 0,rgba(244,90,22,0) 100%),radial-gradient(26% 22% at 80% 88%,#FFA060 0,rgba(255,160,96,0) 100%),radial-gradient(40% 36% at 96% 40%,#080000 0,rgba(8,0,0,0) 100%)}
