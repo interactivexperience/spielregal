@@ -559,3 +559,6 @@
 (() => { const u = document.querySelector('#partner .pt2'); if (!u) return;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { u.classList.add('wvin'); io.disconnect(); } }), { threshold: .35 });
   io.observe(u); })();
+
+/* Mi 8.12.: Teamkarten – Wasser-Lichtnetz (Kaustik) als eigene Ebene über dem Verlauf */
+(() => { document.querySelectorAll('.tc-w.w6').forEach(w => { if (w.querySelector('.tc-cau')) return; const c = document.createElement('span'); c.className = 'tc-cau'; c.setAttribute('aria-hidden', 'true'); w.prepend(c); }); })();
