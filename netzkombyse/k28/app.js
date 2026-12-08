@@ -721,3 +721,36 @@ void main(){vec2 uv=gl_FragCoord.xy/R;float ar=R.x/R.y;vec2 p=vec2(uv.x*ar,uv.y)
     addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener('resize', upd); upd();
   })();
 })();
+
+/* K28 · Mi-Referenzen 8.12. abends: flüssige Pillen, verschmelzende Pillenreihe, Milchglas-Unterschrift, Bild aus dem Kreis */
+(() => {
+  const root = document.documentElement, rm = () => root.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const D = document.querySelector('#k28goo'); if (D) { const f = D.cloneNode(true); f.id = 'k28goo2'; f.firstElementChild.setAttribute('stdDeviation', '5'); f.lastElementChild.setAttribute('values', '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9'); D.after(f); }
+  /* Headline-Pillen: Maße für die Tropfen-Animation, Start sobald sichtbar */
+  const pills = [...document.querySelectorAll('h1 .pill, h2 .pill, .nl-c .pill')];
+  const meas = () => pills.forEach(p => { p.style.setProperty('--pw', p.offsetWidth + 'px'); p.style.setProperty('--ph', p.offsetHeight + 'px'); });
+  meas(); addEventListener('resize', meas); document.fonts && document.fonts.ready.then(meas);
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const p = e.target;
+    setTimeout(() => { meas(); p.classList.add('lq'); }, p.closest('.hero') ? 700 : 450); }), { rootMargin: '0px 0px -15% 0px' });
+  pills.forEach(p => io.observe(p));
+  /* Aktuell gefragt: farbige Tropfen hinter den Links, die beim Erscheinen nacheinander auslaufen und ineinander fließen */
+  document.querySelectorAll('.akt').forEach(a => { const L = [...a.querySelectorAll('.pl')]; if (!L.length) return;
+    const lay = document.createElement('span'); lay.className = 'lq-lay'; lay.setAttribute('aria-hidden', 'true'); a.prepend(lay);
+    const C = ['#5CC2FF', '#A6DCD2', '#CDEBFF', '#8FCBFF', '#BFE6DF'];
+    const bl = L.map((l, i) => { const b = document.createElement('i'); b.style.background = C[i % C.length]; b.style.transitionDelay = (i * 140) + 'ms'; lay.appendChild(b);
+      l.addEventListener('pointerenter', () => b.classList.add('hv')); l.addEventListener('pointerleave', () => b.classList.remove('hv')); return b; });
+    /* offset* statt getBoundingClientRect: unabhängig von laufenden Aufbau-Verschiebungen */
+    const place = () => L.forEach((l, i) => { const b = bl[i];
+      b.style.left = l.offsetLeft + 'px'; b.style.top = l.offsetTop + 'px'; b.style.width = l.offsetWidth + 'px'; b.style.height = l.offsetHeight + 'px';
+      const prev = L[i - 1] && Math.abs(L[i - 1].offsetTop - l.offsetTop) < 4; b.style.setProperty('--ox', prev ? '0' : l.offsetHeight / 2 + 'px'); });
+    place(); addEventListener('resize', place); document.fonts && document.fonts.ready.then(place);
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { place(); setTimeout(() => lay.classList.add('in'), rm() ? 0 : 500); o.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' }).observe(a);
+  });
+  /* Referenzen: Unterschrift und Text als Milchglas-Feld über das Bild, Bilder wachsen einmal aus einem Kreis */
+  const cards = [...document.querySelectorAll('.zs-cd')];
+  cards.forEach(c => { const a = c.querySelector('a'), cap = c.querySelector('.zs-cap'), d = c.querySelector('.zs-d'); if (!a || !cap) return;
+    const g = document.createElement('div'); g.className = 'zs-gl'; cap.before(g); g.appendChild(cap); d && g.appendChild(d); if (!rm()) c.classList.add('lq0'); });
+  if (!rm()) { const io2 = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io2.unobserve(e.target); const i = cards.indexOf(e.target);
+      setTimeout(() => { e.target.classList.add('lq1'); e.target.classList.remove('lq0'); }, 250 + (i % 4) * 140); }), { threshold: .3 });
+    cards.forEach(c => io2.observe(c)); }
+})();
