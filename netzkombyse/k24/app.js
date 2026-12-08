@@ -562,3 +562,7 @@
 
 /* Mi 8.12.: Teamkarten – Wasser-Lichtnetz (Kaustik) als eigene Ebene über dem Verlauf */
 (() => { document.querySelectorAll('.tc-w.w6').forEach(w => { if (w.querySelector('.tc-cau')) return; const c = document.createElement('span'); c.className = 'tc-cau'; c.setAttribute('aria-hidden', 'true'); w.prepend(c); }); })();
+/* Kaustik und Wasser-Filter: SMIL-Animation bei reduzierter/ausgeschalteter Bewegung anhalten */
+(() => { const f = document.getElementById('tccau'); const svg = f && f.ownerSVGElement; if (!svg || !svg.pauseAnimations) return; const mq = matchMedia('(prefers-reduced-motion:reduce)');
+  const upd = () => { (mq.matches || document.documentElement.dataset.motion === 'off') ? svg.pauseAnimations() : svg.unpauseAnimations(); };
+  mq.addEventListener?.('change', upd); new MutationObserver(upd).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] }); upd(); })();
