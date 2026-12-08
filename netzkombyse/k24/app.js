@@ -173,7 +173,7 @@
   const dl = document.getElementById('anfrage'); if (!dl || !dl.showModal) return;
   const start = dl.querySelector('[data-view=start]'), form = dl.querySelector('[data-view=form]'), err = dl.querySelector('[data-ferr]');
   const view = v => { start.hidden = v !== 'start'; form.hidden = v !== 'form'; (v === 'form' ? form.querySelector('select') : start.querySelector('a,button'))?.focus(); };
-  document.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', e => { if (b.tagName === 'A') e.preventDefault();
     if (document.documentElement.classList.contains('menu-open')) document.querySelector('[data-menu-close]')?.click();
     dl.showModal(); const k = b.dataset.ask;
     if (k === 'form' || k === 'foerder') { view('form'); if (k === 'foerder') form.thema.value = 'Fördermittel-Beratung'; } else view('start'); }));
