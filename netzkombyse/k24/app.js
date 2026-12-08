@@ -375,10 +375,10 @@
   const P = [...W.querySelectorAll('.wst-p')];
   const rm = () => document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const build = () => { svg.innerHTML = ''; if (innerWidth <= 1180) return;
-    const w = W.getBoundingClientRect(), b = br.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${w.width} ${w.height}`);
+    const w = W.getBoundingClientRect(), b = br.getBoundingClientRect(), phe = W.querySelector('.wst-phw'), ph = phe && phe.offsetParent ? phe.getBoundingClientRect() : null; svg.setAttribute('viewBox', `0 0 ${w.width} ${w.height}`);
     P.forEach(p => { const r = p.querySelector('button').getBoundingClientRect(); if (!r.width) return; const left = !!p.closest('.wst-l'), k = +p.dataset.st % 3;
       const x0 = (left ? r.right : r.left) - w.left, y0 = r.top + r.height / 2 - w.top;
-      const x1 = (left ? b.left + 2 : b.right - 2) - w.left, y1 = b.top - w.top + b.height * (.3 + k * .2);
+      const tg = !left && ph && ph.right > b.right ? ph : b; const x1 = (left ? b.left + 2 : tg.right - 2) - w.left, y1 = tg.top - w.top + tg.height * (.3 + k * .2);
       const dx = (x1 - x0) * .55, d = `M${x0.toFixed(1)} ${y0.toFixed(1)}C${(x0 + dx).toFixed(1)} ${y0.toFixed(1)} ${(x1 - dx).toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
       const g = document.createElementNS(NS, 'g'); g.dataset.st = p.dataset.st; g.setAttribute('class', 'wf' + (p.classList.contains('on') ? ' on' : ''));
       const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.id = 'wf' + p.dataset.st; g.append(path);
@@ -392,7 +392,7 @@
   new MutationObserver(mark).observe(W, { attributes: true, subtree: true, attributeFilter: ['class'] });
   let t; const re = () => { clearTimeout(t); t = setTimeout(build, 120); };
   addEventListener('resize', re); addEventListener('nk:motion', re); (document.fonts ? document.fonts.ready : Promise.resolve()).then(re); setTimeout(build, 1800);
-  new IntersectionObserver(es => { if (es[0].isIntersecting) re(); }).observe(W);
+  new IntersectionObserver(es => { if (es[0].isIntersecting) re(); }).observe(W); let st; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(build, 180); }, { passive: true });
 })();
 /* Mi 7.12.: Menü öffnet/schließt wie Wasser – Wellenverzerrung, die ausklingt */
 (() => {
@@ -583,7 +583,7 @@
   const cl = (v, a, b) => Math.min(b, Math.max(a, v));
   const sel = 'main section:not(.hero) [data-reveal]:not(h2), main section:not(.hero) .rv:not(h2), footer [data-reveal], footer .rv';
   let els = [];
-  const collect = () => { els = [...document.querySelectorAll(sel)].filter(e => !e.closest('.hero') && !e.parentElement.closest('[data-reveal],.rv')).map(e => { const sib = e.parentElement ? [...e.parentElement.children].filter(c => c.matches('[data-reveal],.rv')) : []; return [e, Math.max(0, sib.indexOf(e))]; }); };
+  const collect = () => { els = [...document.querySelectorAll(sel)].filter(e => !e.closest('.hero') && !e.closest('[data-wst]') && !e.parentElement.closest('[data-reveal],.rv')).map(e => { const sib = e.parentElement ? [...e.parentElement.children].filter(c => c.matches('[data-reveal],.rv')) : []; return [e, Math.max(0, sib.indexOf(e))]; }); };
   collect(); root.classList.add('apl');
   let tk = false;
   const upd = () => { tk = false; const m = on(), H = innerHeight;
