@@ -1638,3 +1638,9 @@ h2.mk,.h2s,.ein2-h,.vx-h h2,.fq h2{max-width:30ch}
 @media(max-width:860px){.nl-meta{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* Mi 8.12.: wermuth unten weniger Luft */
 .sec-wm{padding-bottom:clamp(28px,5vh,56px)!important}.sec-wm .wst-dev{padding-bottom:clamp(.8rem,2vh,1.5rem)!important}
+/* Mi 8.12.: animierte Rakete vor „Live binnen 2 Wochen“ (wie Labor-Vorlage): zittert, startet nach rechts oben, kommt unten links wieder */
+.nl2-b .nl-g2{display:flex;align-items:center;gap:.55rem}
+.rk{position:relative;display:inline-block;width:20px;height:20px;flex:none;overflow:visible}
+.rk svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);animation:rkFly 3.6s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes rkFly{0%,30%{transform:translate(0,0);opacity:1}6%,14%,22%{transform:translate(-1px,1px)}10%,18%,26%{transform:translate(1px,-1px)}50%{transform:translate(26px,-26px);opacity:0}51%{transform:translate(-18px,18px);opacity:0}70%,100%{transform:translate(0,0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.rk svg{animation:none}}html[data-motion=off] .rk svg{animation:none}
