@@ -1960,3 +1960,58 @@ html[data-theme=light] #einordnung .ein2-ring li::before{border-color:rgba(20,10
 .hg::after{left:4%;top:14%}
 /* Footer-Kopf unter 1101 px: Moin-Zeile volle Breite, darunter Möwe | Kontakt */
 @media(max-width:1100px){.ft-hi.ft-hi2{grid-template-columns:auto minmax(0,1fr)!important;column-gap:clamp(1rem,4vw,2.5rem)!important}.ft-hi2 .ft-hl{grid-column:1/-1!important}.ft-hi2 .ft-mw{grid-column:1!important;justify-self:start!important;margin-left:0!important}.ft-hi2 .ft-in{grid-column:2!important;align-self:end}}
+/* Mi 8.12.: jede Person hat eine eigene gezeichnete Möwe; Hero zeigt die ganze Crew */
+.hg .gz-h,.hg .gb,.hg .gw,.hg .gh,.hg .gfl,.hg::before{display:none!important}
+.hg{position:relative}
+.crew{position:relative;width:100%;aspect-ratio:1/.92;max-width:680px;margin-left:auto}
+.crew .cw{position:absolute;left:var(--x);bottom:0;height:58%;width:auto;filter:url(#ink2)}
+.crew .cw-b{bottom:20%;height:46%;z-index:1;filter:url(#ink2) brightness(.97)}
+.crew .cw-f{z-index:2}
+.crew .cw-c{height:68%;z-index:3}
+.crew::after{content:"";position:absolute;left:-4%;right:-4%;bottom:-1.5%;height:3px;background:var(--ink-l, currentColor);opacity:.5;z-index:0}
+html[data-motion=on] .crew .cw{animation:cwIn .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--x) * 0 + .1s)}
+html[data-motion=on] .crew .cw:nth-child(2){animation-delay:.18s}html[data-motion=on] .crew .cw:nth-child(3){animation-delay:.05s}html[data-motion=on] .crew .cw:nth-child(4){animation-delay:.26s}html[data-motion=on] .crew .cw:nth-child(5){animation-delay:.34s}html[data-motion=on] .crew .cw:nth-child(n+6){animation-delay:.45s}
+@keyframes cwIn{from{opacity:0;translate:0 14%}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.crew .cw{animation:none!important}}
+/* Teamkarten: Möwe auf Papier, Foto beim Hover */
+.tc-w.w6{background:#F3ECDF!important}
+.tc-w.w6::before,.tc-w.w6::after,.tc-w .tc-cau{display:none!important}
+.tc-w>img:not(.tm-g){opacity:0;transition:opacity .45s ease}
+.tc-w img.tm-g{position:absolute;left:50%;bottom:4%;translate:-50% 0;height:88%;width:auto;max-width:92%;object-fit:contain;z-index:1;transition:opacity .45s ease,translate .6s cubic-bezier(.2,.8,.2,1);filter:url(#ink2)}
+.tc:hover .tc-w>img:not(.tm-g),.tc:focus-visible .tc-w>img:not(.tm-g){opacity:1}
+.tc:hover .tc-w img.tm-g,.tc:focus-visible .tc-w img.tm-g{opacity:0;translate:-50% 6%}
+html[data-theme=dark] .tc-w.w6{background:#E9E0D0!important}
+.crew{aspect-ratio:1/.95;overflow:visible}
+.crew .cw{height:52%}
+.crew .cw-b{bottom:30%;height:40%}
+.crew .cw-c{height:60%}
+@media(max-width:860px){.crew{max-width:440px;margin:0 auto}}
+.crew{width:90%}
+/* Mi 8.12.: Elemente an den Tuschestil angleichen */
+/* wermuth: flaches Papier statt Hochglanz-Verlauf */
+.sec-wm{--ink:#1A1410!important;--soft:rgba(26,20,16,.7)!important;--line:rgba(26,20,16,.25)!important;background:#F3ECDF!important;color:var(--ink)!important}
+.sec-wm::before,.sec-wm::after{display:none!important}
+.sec-wm .wst-br,.sec-wm .ph{box-shadow:none!important;outline:2px solid #1A1410;filter:url(#ink2)}
+.sec-wm .wst-p button{background:transparent!important;color:#1A1410!important;box-shadow:none!important}
+.sec-wm .wst-p button::after{content:"";position:absolute;inset:0;border:1.6px solid #1A1410;border-radius:inherit;filter:url(#ink);pointer-events:none}
+.sec-wm .wst-p button{position:relative}
+.sec-wm .wst-p svg{background:#1A1410!important;color:#F3ECDF!important}
+.sec-wm .wst-p.on button{background:var(--o)!important;color:#1A1410!important}
+.sec-wm .wst-p.on svg{background:#1A1410!important;color:var(--o)!important}
+.sec-wm .wst-flow path{stroke:rgba(26,20,16,.35)!important}
+.sec-wm .wst-prog i{background:rgba(26,20,16,.18)!important}.sec-wm .wst-prog b{background:#1A1410!important}
+.sec-wm .nl-pl{background:#1A1410!important}.sec-wm a.nl-pl .nl-pt,.sec-wm a.nl-pl .nl-pt .w,.sec-wm a.nl-pl svg{color:#F3ECDF!important}
+/* Referenzbilder als Tuschedruck: schwarz-weiß, Farbe beim Hover */
+.zs-im img{filter:grayscale(1) contrast(1.25) brightness(1.02);transition:filter .5s ease}
+.zs-cd:hover .zs-im img,.zs-cd a:focus-visible .zs-im img{filter:none}
+/* Leistungskarten mit gezeichneter Kontur */
+.lv-p{position:relative;box-shadow:none!important}
+.lv-p::after{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:inherit;filter:url(#ink);pointer-events:none;z-index:3}
+.lv0::after,.lv1::after{border-color:#1A1410}
+/* Kontakt: kein Glow, Henning als Tuschedruck, seine Möwe schaut daneben */
+.kx2-g,#kontakt::before{display:none!important}
+.kx2-f{position:relative}
+.kx2-f>img:not(.kx2-gull){filter:grayscale(1) contrast(1.25) brightness(1.05)!important}
+.kx2-f .kx2-gull{position:absolute;left:-4%;bottom:6%;height:42%;width:auto;filter:url(#ink2);z-index:2;rotate:-4deg}
+@media(max-width:860px){.kx2-f .kx2-gull{height:34%;left:0}}
+.kx2-f img.kx2-gull{position:absolute!important;left:-6%!important;right:auto!important;top:auto!important;bottom:8%!important;height:40%!important;width:auto!important;max-width:none!important;object-fit:contain!important;filter:url(#ink2)!important;-webkit-mask:none!important;mask:none!important}
