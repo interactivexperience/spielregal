@@ -354,9 +354,9 @@
     fly(i); plan(); };
   let stop = false; const plan = () => { clearTimeout(t); if (on() && vis && !hold && !stop) t = setTimeout(() => go(cur + 1), D); };
   /* Mi 8.12.: runde Steuerknöpfe wie in der Referenz (zurück, Pause/Weiter, vor) */
-  const C = W.querySelector('.wst-ctl'); if (C) C.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c;
+  W.addEventListener('click', e => { const b = e.target.closest('.wst-ctl button,.wst-pp'); if (!b) return; const c = b.dataset.c;
     if (c === 'prev') go(cur - 1, true); else if (c === 'next') go(cur + 1, true);
-    else { stop = !stop; b.setAttribute('aria-pressed', stop); b.setAttribute('aria-label', stop ? 'Abspielen' : 'Pause'); W.classList.toggle('stopped', stop); if (stop) { clearTimeout(t); G[cur].classList.remove('on'); G[cur].classList.add('done'); } else go(cur, true); } });
+    else { stop = !stop; W.querySelectorAll('[data-c=play]').forEach(x => { x.setAttribute('aria-pressed', stop); x.setAttribute('aria-label', stop ? 'Abspielen' : 'Pause'); }); W.classList.toggle('stopped', stop); if (stop) { clearTimeout(t); G[cur].classList.remove('on'); G[cur].classList.add('done'); } else go(cur, true); } });
   P.forEach((p, k) => p.querySelector('button').addEventListener('click', () => go(k, true)));
   const pause = v => { hold = v; W.classList.toggle('paused', v); if (v) clearTimeout(t); else plan(); };
   dev.addEventListener('mouseenter', () => pause(true)); dev.addEventListener('mouseleave', () => pause(false));
