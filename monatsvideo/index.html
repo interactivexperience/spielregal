@@ -33,7 +33,12 @@ select,input[type=number],input[type=date]{font:inherit;padding:8px 10px;border-
 .t:not(.off) .k{background:var(--acc)}
 .t .v{position:absolute;top:4px;right:4px;font-size:10px;color:#fff;background:rgba(0,0,0,.5);border-radius:6px;padding:0 4px}
 .t .w{color:#ffd166}
-.t .cut{position:absolute;right:3px;bottom:3px;z-index:2;padding:1px 6px;font-size:11px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;border:0}
+.t .btns{position:absolute;right:3px;bottom:3px;z-index:2;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.t .cut{padding:1px 6px;font-size:11px;font-weight:700;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;border:0}
+.t .cut.on{background:var(--acc)}
+#txtBox[hidden]{display:none}
+#txtBox{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#fff}
+#txtBox input{width:100%;max-width:420px;font-size:20px;padding:12px;border-radius:12px;border:0;text-align:center}
 #cutBox[hidden]{display:none}
 #cutBox{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #cutBox video{max-height:55vh;max-width:100%;border-radius:12px;background:#000}
@@ -88,6 +93,8 @@ details{font-size:14px}summary{cursor:pointer;font-weight:600}
 
 <div id="cutBox" hidden><video id="cutV" muted playsinline></video><div class="ctl"><div id="cutT"></div><input id="cutR" type="range" min="0" max="0" step="0.1" value="0">
 <p><button id="cutPlay" class="sec" style="color:#fff">▶ Sekunde abspielen</button> <button id="cutOk">Fertig</button></p></div></div>
+<div id="txtBox" hidden><div id="txtH" style="font-weight:700"></div><input id="txtIn" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+<div class="note" id="txtC" style="color:#ccc"></div><p><button id="txtDel" class="sec" style="color:#fff">Löschen</button> <button id="txtOk">Fertig</button></p></div>
 <section class="card" id="outCard" hidden>
   <h2>4 · Für LumaFusion erzeugen</h2>
   <button id="bFin">Fertiges Video erzeugen</button>
@@ -224,8 +231,11 @@ function render(){
     dd.append(di);
     t.onclick=()=>{it.inc=!it.inc;render();};
     t.append(th,k,dd);
-    if(it.vid){const v=document.createElement('span');v.className='v';v.textContent='▶';t.append(v);
-      const c=document.createElement('button');c.className='cut';c.textContent='✂'+(it.start?' '+it.start.toFixed(1):'');c.onclick=e=>{e.stopPropagation();openCut(it);};t.append(c);}
+    if(it.vid){const v=document.createElement('span');v.className='v';v.textContent='▶';t.append(v);}
+    const bx=document.createElement('div');bx.className='btns';
+    const tb=document.createElement('button');tb.className='cut'+(it.cap?' on':'');tb.textContent='Aa';tb.title=it.cap||'Text hinzufügen';tb.onclick=e=>{e.stopPropagation();openTxt(it);};bx.append(tb);
+    if(it.vid){const c=document.createElement('button');c.className='cut';c.textContent='✂'+(it.start?' '+it.start.toFixed(1):'');c.onclick=e=>{e.stopPropagation();openCut(it);};bx.append(c);}
+    t.append(bx);
     L.appendChild(t);
   });
   const n=items.filter(i=>i.inc).length;
@@ -236,7 +246,7 @@ $('pick').onchange=async e=>{
   const files=[...e.target.files];if(!files.length)return;
   for(const file of files){
     const {ts,src}=await readDate(file);
-    items.push({id:nextId++,file,ts,src,inc:true,start:0,vid:file.type.startsWith('video/')||/\.(mov|mp4|m4v)$/i.test(file.name),url:URL.createObjectURL(file)});
+    items.push({id:nextId++,file,ts,src,inc:true,start:0,cap:'',vid:file.type.startsWith('video/')||/\.(mov|mp4|m4v)$/i.test(file.name),url:URL.createObjectURL(file)});
   }
   setMonthOptions(true);applyMonth();render();
   ['listCard','styleCard','outCard'].forEach(id=>$(id).hidden=false);
@@ -259,7 +269,32 @@ function drawLabel(x,W,H,text,shadow){
   x.fillText(text,px,py);
   x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
 }
-function labels(){const f=$('fmt').value;return items.filter(i=>i.inc).map(i=>({text:fmtLabel(dateOf(i),f),it:i}));}
+/* Wortlimit: ca. 3 kurze Wörter pro Sekunde sind beim Überfliegen realistisch lesbar */
+const maxWords=()=>Math.max(2,Math.round(3*Math.max(.5,+$('secs').value||1)));
+function clip(t){const w=(t||'').trim().split(/\s+/).filter(Boolean);return w.slice(0,maxWords()).join(' ');}
+function drawCaption(x,W,H,cap,shadow){
+  if(!cap)return;
+  const k=Math.min(W,H)/1080,m=64*k,bm=(H>W?150:90)*k,ds=+$('size').value*k;
+  let size=ds*1.35;
+  const f=sz=>x.font=`700 ${sz}px -apple-system,"SF Pro Rounded",system-ui,sans-serif`;
+  f(size);while(x.measureText(cap).width>W-2*m&&size>12){size-=2;f(size);}
+  x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='center';
+  if(shadow){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10*k;x.shadowOffsetY=2*k;}
+  const y=H-bm-($('pos').value==='tl'?0:ds*2.4);
+  x.fillText(cap,W/2,y);
+  x.textAlign='left';x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+}
+function openTxt(it){
+  const box=$('txtBox'),inp=$('txtIn'),mw=maxWords();
+  $('txtH').textContent=`Kurzer Text (max. ${mw} Wörter bei ${(+$('secs').value||1)} s)`;
+  inp.value=it.cap||'';inp.maxLength=mw*14;box.hidden=false;
+  const upd=()=>{const w=inp.value.trim().split(/\s+/).filter(Boolean).length;$('txtC').textContent=`${w} von ${mw} Wörtern`+(w>mw?' – der Rest wird abgeschnitten':'');};
+  inp.oninput=upd;upd();setTimeout(()=>inp.focus(),50);
+  const done=v=>{it.cap=clip(v);box.hidden=true;render();};
+  $('txtOk').onclick=()=>done(inp.value);$('txtDel').onclick=()=>done('');
+  inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value);};
+}
+function labels(){const f=$('fmt').value;return items.filter(i=>i.inc).map(i=>({text:fmtLabel(dateOf(i),f),cap:clip(i.cap),it:i}));}
 
 /* ---------- ZIP (ohne Kompression, ohne Bibliothek) ---------- */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
@@ -305,14 +340,14 @@ async function save(blob,name){
 const month=()=>monthKey||'monat';
 $('bTxt').onclick=()=>{
   const L=labels();
-  const txt=L.map((l,i)=>`${pad(i+1)} · ${l.text} · ${l.it.file.name} (${l.it.vid?'Video':'Foto'})`).join('\n')+'\n';
+  const txt=L.map((l,i)=>`${pad(i+1)} · ${l.text} · ${l.it.file.name} (${l.it.vid?'Video':'Foto'})${l.cap?' · „'+l.cap+'“':''}`).join('\n')+'\n';
   addOut('Reihenfolge-Liste',new Blob([txt],{type:'text/plain'}),`reihenfolge-${month()}.txt`);
 };
 $('bPng').onclick=async()=>{
   const L=labels(),{W,H}=dims(),enc=[];
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   for(let i=0;i<L.length;i++){
-    x.clearRect(0,0,W,H);drawLabel(x,W,H,L[i].text,true);
+    x.clearRect(0,0,W,H);drawLabel(x,W,H,L[i].text,true);drawCaption(x,W,H,L[i].cap,true);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
     enc.push({name:`${pad(i+1)}_${L[i].text.replace(/[^\wÄÖÜäöüß]+/g,'-')}.png`,data:new Uint8Array(await blob.arrayBuffer())});
   }
@@ -333,7 +368,7 @@ $('bVid').onclick=async()=>{
   const total=L.length*secs*1000+300,t0=performance.now();let tick=0;
   await new Promise(done=>{(function f(){
     const el=performance.now()-t0,i=Math.min(L.length-1,Math.floor(el/(secs*1000)));
-    x.fillStyle='#000';x.fillRect(0,0,W,H);drawLabel(x,W,H,L[i].text,false);
+    x.fillStyle='#000';x.fillRect(0,0,W,H);drawLabel(x,W,H,L[i].text,false);drawCaption(x,W,H,L[i].cap,false);
     x.fillStyle=(tick++&1)?'#010101':'#000';x.fillRect(0,0,2,2);   // zwingt den Encoder zu gleichmäßigen Frames
     $('prog').value=Math.min(1,el/total);
     el>=total?done():requestAnimationFrame(f);
@@ -417,7 +452,7 @@ $('bFin').onclick=async()=>{
       await new Promise(done=>{(function f(){
         const el=performance.now()-t0;
         drawMedia(x,W,H,cur.el,cur.w,cur.h,fit);
-        drawLabel(x,W,H,L[i].text,true);
+        drawLabel(x,W,H,L[i].text,true);drawCaption(x,W,H,L[i].cap,true);
         x.fillStyle=(tick++&1)?'#010101':'#000';x.fillRect(0,0,2,2);
         $('prog').value=(i+Math.min(1,el/(secs*1000)))/L.length;
         $('progT').textContent=`Clip ${i+1} von ${L.length}`;

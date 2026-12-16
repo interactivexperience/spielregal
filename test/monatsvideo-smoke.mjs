@@ -21,12 +21,17 @@ const fail = [];
 if (labs.join() !== 'DEZ 1,DEZ 2,DEZ 3') fail.push('Reihenfolge/Datum: ' + labs);
 if (srcs.join() !== '✓,✓,✓') fail.push('Quelle: ' + srcs);
 // Schnitt-Dialog: Startpunkt des Videos verschieben
-await p.click('.t .cut'); await p.waitForSelector('#cutBox:not([hidden])');
+await p.locator('.t .cut', { hasText: '✂' }).first().click(); await p.waitForSelector('#cutBox:not([hidden])');
 await p.waitForFunction(() => +document.getElementById('cutR').max > 0);
 await p.evaluate(() => { const r = document.getElementById('cutR'); r.value = 2; r.dispatchEvent(new Event('input')); });
 await p.click('#cutOk');
 const st = await p.evaluate(() => items.find(i => i.vid).start);
 if (st !== 2) fail.push('Start nicht gespeichert: ' + st);
+// Kurztext: bei 1 s max. 3 Wörter
+await p.locator('.t .btns button', { hasText: 'Aa' }).first().click();
+await p.fill('#txtIn', 'Wir waren heute am See'); await p.click('#txtOk');
+const cap = await p.evaluate(() => items[0].cap);
+if (cap !== 'Wir waren heute') fail.push('Kurztext nicht auf 3 Wörter begrenzt: ' + cap);
 await p.click('#bTxt'); await p.click('#bPng');
 await p.click('#bVid');
 await p.waitForFunction(() => document.querySelectorAll('#outs .out').length >= 3, null, { timeout: 20000 });
