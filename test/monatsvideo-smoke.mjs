@@ -13,18 +13,28 @@ p.on('request', r => { if (!/^(file|blob|data):/.test(r.url())) reqs.push(r.url(
 p.on('pageerror', e => errs.push(String(e)));
 p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await p.goto(page_url);
-await p.setInputFiles('#pick', ['a.jpg', 'b.jpg', 'c.mp4'].map(f => path.join(FIX, f)));
+await p.setInputFiles('#pick', ['a.jpg', 'b.jpg', process.env.VID || 'c.mp4'].map(f => path.join(FIX, f)));
 await p.waitForSelector('#list .t');
 const labs = await p.$$eval('.t .d', e => e.map(x => x.textContent.trim().replace(/ ⚠$/,'')));
 const srcs = await p.$$eval('.t', e => e.map(x => x.querySelector('.w') ? '⚠' : '✓'));
 const fail = [];
 if (labs.join() !== 'DEZ 1,DEZ 2,DEZ 3') fail.push('Reihenfolge/Datum: ' + labs);
 if (srcs.join() !== '✓,✓,✓') fail.push('Quelle: ' + srcs);
+// Schnitt-Dialog: Startpunkt des Videos verschieben
+await p.click('.t .cut'); await p.waitForSelector('#cutBox:not([hidden])');
+await p.waitForFunction(() => +document.getElementById('cutR').max > 0);
+await p.evaluate(() => { const r = document.getElementById('cutR'); r.value = 2; r.dispatchEvent(new Event('input')); });
+await p.click('#cutOk');
+const st = await p.evaluate(() => items.find(i => i.vid).start);
+if (st !== 2) fail.push('Start nicht gespeichert: ' + st);
 await p.click('#bTxt'); await p.click('#bPng');
 await p.click('#bVid');
 await p.waitForFunction(() => document.querySelectorAll('#outs .out').length >= 3, null, { timeout: 20000 });
+await p.click('#bFin');
+await p.waitForFunction(() => document.querySelectorAll('#outs .out').length >= 4, null, { timeout: 30000 });
+if (process.env.OUT) { const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#outs .out button').first().click()]); await d.saveAs(process.env.OUT); }
 const outs = await p.$$eval('#outs .out', e => e.map(x => x.textContent.trim().replace(/ ⚠$/,'')));
-if (outs.length !== 3 || outs.some(o => /\b0 KB/.test(o))) fail.push('Ausgaben: ' + outs);
+if (outs.length !== 4 || outs.some(o => /\b0 KB/.test(o))) fail.push('Ausgaben: ' + outs);
 // Netzwerk-Sperre per CSP: fetch muss scheitern
 const net = await p.evaluate(() => fetch('https://example.com').then(() => 'offen', () => 'gesperrt'));
 if (net !== 'gesperrt') fail.push('fetch nicht gesperrt');
