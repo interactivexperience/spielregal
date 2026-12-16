@@ -13,7 +13,8 @@ p.on('request', r => { if (!/^(file|blob|data):/.test(r.url())) reqs.push(r.url(
 p.on('pageerror', e => errs.push(String(e)));
 p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await p.goto(page_url);
-await p.setInputFiles('#pick', ['a.jpg', 'b.jpg', process.env.VID || 'c.mp4'].map(f => path.join(FIX, f)));
+await p.setInputFiles('#pick', ['a.jpg', 'b.jpg'].map(f => path.join(FIX, f)));
+await p.setInputFiles('#pickV', [path.join(FIX, process.env.VID || 'c.mp4')]);
 await p.waitForSelector('#list .t');
 const labs = await p.$$eval('.t .d', e => e.map(x => x.textContent.trim().replace(/ ⚠$/,'')));
 const srcs = await p.$$eval('.t', e => e.map(x => x.querySelector('.w') ? '⚠' : '✓'));

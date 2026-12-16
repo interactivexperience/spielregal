@@ -59,8 +59,10 @@ details{font-size:14px}summary{cursor:pointer;font-weight:600}
 
 <section class="card">
   <h2>1 · Fotos &amp; Videos wählen</h2>
-  <label class="btn" for="pick">Dateien auswählen …</label>
-  <input id="pick" type="file" accept="image/*,video/*" multiple>
+  <label class="btn" for="pick">Fotos wählen …</label>
+  <input id="pick" type="file" accept="image/*" multiple>
+  <label class="btn" for="pickV" style="margin-left:6px">Videos wählen …</label>
+  <input id="pickV" type="file" accept="video/*" multiple>
   <p class="note" id="pickS" aria-live="polite"></p>
   <p class="note">Gelesen werden nur Aufnahmedatum (Foto-Metadaten bzw. Video-Metadaten), Dateiname und Vorschaubild – lokal. Der Inhalt wird nicht analysiert.</p>
 </section>
@@ -235,7 +237,7 @@ function render(){
   $('count').textContent=` · ${n} von ${items.length} Dateien dabei`;
   ['bFin','bPng','bVid','bTxt'].forEach(id=>$(id).disabled=n===0);
 }
-$('pick').onchange=async e=>{
+async function onPick(e){
   const files=[...e.target.files];e.target.value='';
   if(!files.length)return;
   const S=$('pickS'),bad=[];let ok=0;
@@ -253,7 +255,8 @@ $('pick').onchange=async e=>{
   if(!items.length)return;
   setMonthOptions(true);applyMonth();render();
   ['listCard','styleCard','outCard'].forEach(id=>$(id).hidden=false);
-};
+}
+$('pick').onchange=onPick;$('pickV').onchange=onPick;
 $('month').onchange=e=>{monthKey=e.target.value;applyMonth();render();};
 $('fmt').onchange=render;
 
