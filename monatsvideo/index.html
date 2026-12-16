@@ -11,6 +11,7 @@
 :root{--bg:#f5f1ea;--card:#fff;--ink:#1d1b19;--mute:#7a736b;--acc:#e2502f;--ok:#2f7d4f;--warn:#b7791f;--line:#e4ded4}
 @media(prefers-color-scheme:dark){:root{--bg:#171513;--card:#23201d;--ink:#f1ece4;--mute:#a39b90;--line:#37322c}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
 main{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:26px;margin:8px 0 4px}
@@ -98,9 +99,12 @@ details{font-size:14px}summary{cursor:pointer;font-weight:600}
 <section class="card" id="outCard" hidden>
   <h2>4 · Für LumaFusion erzeugen</h2>
   <button id="bFin">Fertiges Video erzeugen</button>
-  <button id="bPng" class="sec">Datums-PNGs (ZIP)</button>
-  <button id="bVid" class="sec">Overlay-Video</button>
-  <button id="bTxt" class="sec">Reihenfolge-Liste</button>
+  <details style="margin:12px 0"><summary>Nur für LumaFusion (optional)</summary>
+    <p class="note">Wenn du lieber in LumaFusion schneidest: Die PNGs legst du als Datum/Text über deine Original-Clips, die Liste zeigt dir die Reihenfolge.</p>
+    <button id="bPng" class="sec">Datums-PNGs (ZIP)</button>
+    <button id="bTxt" class="sec">Reihenfolge-Liste</button>
+    <button id="bVid" class="sec" hidden>Overlay-Video</button>
+  </details>
   <progress id="prog" max="1" value="0" hidden></progress>
   <div class="note" id="progT"></div><button id="bCancel" class="sec" hidden>Abbrechen</button>
   <div id="outs"></div>

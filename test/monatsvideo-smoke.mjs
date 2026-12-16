@@ -32,14 +32,15 @@ await p.locator('.t .btns button', { hasText: 'Aa' }).first().click();
 await p.fill('#txtIn', 'Wir waren heute am See'); await p.click('#txtOk');
 const cap = await p.evaluate(() => items[0].cap);
 if (cap !== 'Wir waren heute') fail.push('Kurztext nicht auf 3 Wörter begrenzt: ' + cap);
+await p.evaluate(() => { document.querySelector('#outCard details').open = true; });
 await p.click('#bTxt'); await p.click('#bPng');
-await p.click('#bVid');
-await p.waitForFunction(() => document.querySelectorAll('#outs .out').length >= 3, null, { timeout: 20000 });
+await p.waitForFunction(() => document.querySelectorAll('#outs .out').length >= 2, null, { timeout: 20000 });
 await p.click('#bFin');
-await p.waitForFunction(() => document.querySelectorAll('#outs .out').length >= 4, null, { timeout: 30000 });
+await p.waitForFunction(() => document.querySelectorAll('#outs .out').length >= 3, null, { timeout: 30000 });
 if (process.env.OUT) { const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#outs .out button').first().click()]); await d.saveAs(process.env.OUT); }
 const outs = await p.$$eval('#outs .out', e => e.map(x => x.textContent.trim().replace(/ ⚠$/,'')));
-if (outs.length !== 4 || outs.some(o => /\b0 KB/.test(o))) fail.push('Ausgaben: ' + outs);
+if (outs.length !== 3 || outs.some(o => /\b0 KB/.test(o))) fail.push('Ausgaben: ' + outs);
+if (await p.isVisible('#bCancel')) fail.push('Abbrechen sichtbar');
 // Netzwerk-Sperre per CSP: fetch muss scheitern
 const net = await p.evaluate(() => fetch('https://example.com').then(() => 'offen', () => 'gesperrt'));
 if (net !== 'gesperrt') fail.push('fetch nicht gesperrt');
