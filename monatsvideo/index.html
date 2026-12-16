@@ -23,12 +23,16 @@ button:disabled{opacity:.4}
 input[type=file]{display:none}
 label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 select,input[type=number],input[type=date]{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
-.row{display:grid;grid-template-columns:20px 54px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.row.off{opacity:.38}
-.th{width:54px;height:72px;border-radius:8px;background:var(--line);object-fit:cover}
-.lab{font-weight:700;letter-spacing:.04em}
-.src{font-size:12px;margin-left:6px}.src.ok{color:var(--ok)}.src.w{color:var(--warn)}
-.nm{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:10px}
+.t{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--line);cursor:pointer;-webkit-user-select:none;user-select:none}
+.t.off{opacity:.3}
+.t .th{width:100%;height:100%;object-fit:cover;display:block}
+.t .d{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 3px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;overflow:hidden}
+.t .d input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.t .k{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.t:not(.off) .k{background:var(--acc)}
+.t .v{position:absolute;top:4px;right:4px;font-size:10px;color:#fff;background:rgba(0,0,0,.5);border-radius:6px;padding:0 4px}
+.t .w{color:#ffd166}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 progress{width:100%;height:8px;margin-top:10px}
 .out{border-top:1px solid var(--line);padding:12px 0}
@@ -54,7 +58,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:600}
   <select id="month"></select>
   <span class="note" id="count"></span>
   <div id="list"></div>
-  <p class="note">⚠ = Datum nur aus der Dateiinfo geraten – bitte prüfen. Das Datum lässt sich pro Zeile ändern.</p>
+  <p class="note">Kachel antippen = dabei/nicht dabei. Auf das Datum tippen = Datum ändern. ⚠ = Datum nur aus der Dateiinfo geraten, bitte prüfen. ▶ = Video.</p>
 </section>
 
 <section class="card" id="styleCard" hidden>
@@ -192,22 +196,23 @@ function render(){
   const f=$('fmt').value;
   items.forEach(it=>{
     const d=dateOf(it);
-    const r=document.createElement('div');r.className='row'+(it.inc?'':' off');
-    const cb=document.createElement('input');cb.type='checkbox';cb.checked=it.inc;
-    cb.onchange=()=>{it.inc=cb.checked;render();};
+    const t=document.createElement('div');t.className='t'+(it.inc?'':' off');t.title=it.file.name;
     const th=document.createElement(it.vid?'video':'img');th.className='th';
     if(it.vid){th.muted=true;th.playsInline=true;th.preload='metadata';th.src=it.url+'#t=0.1';}else th.src=it.url;
-    const box=document.createElement('div');
-    const lab=document.createElement('span');lab.className='lab';lab.textContent=fmtLabel(d,f);
-    const sr=document.createElement('span');sr.className='src '+(it.src==='meta'?'ok':'w');sr.textContent=it.src==='meta'?'✓':'⚠';
+    const k=document.createElement('span');k.className='k';k.textContent=it.inc?'✓':'';
+    const dd=document.createElement('div');dd.className='d';
+    dd.append(fmtLabel(d,f)+' ');
+    if(it.src!=='meta'){const w=document.createElement('span');w.className='w';w.textContent='⚠';dd.append(w);}
     const di=document.createElement('input');di.type='date';di.value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    di.onclick=e=>e.stopPropagation();
     di.onchange=()=>{const m=/(\d+)-(\d+)-(\d+)/.exec(di.value);if(!m)return;
       const n=new Date(it.ts);n.setFullYear(+m[1],m[2]-1,+m[3]);it.ts=+n;it.src='meta';
       setMonthOptions(false);render();};
-    const nm=document.createElement('div');nm.className='nm';nm.textContent=it.file.name;
-    const l1=document.createElement('div');l1.append(lab,sr);
-    box.append(l1,di,nm);
-    r.append(cb,th,box);L.appendChild(r);
+    dd.append(di);
+    t.onclick=()=>{it.inc=!it.inc;render();};
+    t.append(th,k,dd);
+    if(it.vid){const v=document.createElement('span');v.className='v';v.textContent='▶';t.append(v);}
+    L.appendChild(t);
   });
   const n=items.filter(i=>i.inc).length;
   $('count').textContent=` · ${n} von ${items.length} Dateien dabei`;
