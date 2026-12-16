@@ -81,6 +81,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:600}
   </div>
   <label class="f" for="fit">Bildausschnitt</label>
   <select id="fit"><option value="fill">Füllen (zuschneiden)</option><option value="fit">Einpassen (schwarze Ränder)</option></select>
+  <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="aud" checked> Originalton der Videos übernehmen</label>
   <label class="f" for="size">Schriftgröße</label>
   <input id="size" type="range" min="24" max="90" value="46" style="width:100%">
 </section>
@@ -362,12 +363,12 @@ function drawMedia(x,W,H,el,w,h,fit){
   const k=fit==='fit'?Math.min(W/w,H/h):Math.max(W/w,H/h),dw=w*k,dh=h*k;
   x.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh);
 }
-async function prep(it,secs){
+async function prep(it,secs,v){
   if(!it.vid){
     const im=new Image();im.src=it.url;await im.decode().catch(()=>{});
     return{el:im,w:im.naturalWidth,h:im.naturalHeight,vid:false};
   }
-  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=it.url;
+  v.src=it.url;
   await new Promise(r=>{v.onloadedmetadata=r;v.onerror=r;});
   v.currentTime=Math.min(it.start||0,Math.max(0,(v.duration||0)-secs));
   await new Promise(r=>{v.onseeked=r;setTimeout(r,3000);});
@@ -381,16 +382,36 @@ $('bFin').onclick=async()=>{
   const mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
   if(!mime){alert('Dieser Browser kann kein Video erzeugen – bitte die PNG-Variante nehmen.');return;}
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:8e6});
+  // Ton: zwei wiederverwendete Video-Elemente laufen über WebAudio direkt in die Aufnahme (nicht über den Lautsprecher).
+  // Die Elemente werden hier, direkt beim Antippen, "freigeschaltet" (iOS erlaubt Ton nur nach Fingertipp).
+  const stream=c.captureStream(30);
+  let ctxA=null,gainN=null,pool=[];
+  const firstVid=L.find(l=>l.it.vid);
+  if($('aud').checked&&firstVid&&(window.AudioContext||window.webkitAudioContext)){
+    ctxA=new (window.AudioContext||window.webkitAudioContext)();ctxA.resume();
+    const dest=ctxA.createMediaStreamDestination();
+    gainN=ctxA.createGain();gainN.gain.value=0;gainN.connect(dest);   // beim Freischalten stumm, damit nichts knackt
+    for(let k=0;k<2;k++){
+      const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.muted=false;v.volume=1;v.src=firstVid.it.url;
+      ctxA.createMediaElementSource(v).connect(gainN);
+      v.play().then(()=>v.pause()).catch(()=>{});pool.push(v);
+    }
+    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  }else{
+    for(let k=0;k<2;k++){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';pool.push(v);}
+  }
+  const mimeA=ctxA?(['video/mp4;codecs=avc1,mp4a.40.2','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||mime):mime;
+  const rec=new MediaRecorder(stream,{mimeType:mimeA,videoBitsPerSecond:8e6,audioBitsPerSecond:128000});
   const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   const stopped=new Promise(r=>rec.onstop=r);
   const bs=['bFin','bPng','bVid','bTxt'].map($);bs.forEach(b=>b.disabled=true);
   cancel=false;$('prog').hidden=false;$('bCancel').hidden=false;
-  let cur=await prep(L[0].it,secs),tick=0,failed=null;
+  let cur=await prep(L[0].it,secs,pool[0]),tick=0,failed=null;
+  if(gainN)gainN.gain.value=1;
   rec.start(1000);
   try{
     for(let i=0;i<L.length&&!cancel;i++){
-      const nextP=i+1<L.length?prep(L[i+1].it,secs):null;
+      const nextP=i+1<L.length?prep(L[i+1].it,secs,pool[(i+1)%2]):null;
       if(cur.vid)cur.el.play().catch(()=>{});
       const t0=performance.now();
       await new Promise(done=>{(function f(){
@@ -402,17 +423,19 @@ $('bFin').onclick=async()=>{
         $('progT').textContent=`Clip ${i+1} von ${L.length}`;
         (el>=secs*1000||cancel)?done():requestAnimationFrame(f);
       })();});
-      if(cur.vid){cur.el.pause();cur.el.removeAttribute('src');cur.el.load();}
+      if(cur.vid)cur.el.pause();
       if(nextP)cur=await nextP;
     }
   }catch(e){failed=e;}
   rec.stop();await stopped;
+  if(ctxA)ctxA.close();
+  pool.forEach(v=>{v.pause();v.removeAttribute('src');v.load();});
   $('prog').hidden=true;$('bCancel').hidden=true;$('progT').textContent='';bs.forEach(b=>b.disabled=false);render();
   if(failed){alert('Fehler beim Erzeugen: '+failed.message);return;}
   if(cancel)return;
-  const ext=mime.includes('mp4')?'mp4':'webm';
-  addOut(`Fertiges Video (${L.length} Clips × ${secs} s)`,new Blob(chunks,{type:mime.split(';')[0]}),`monatsvideo-${month()}.${ext}`,
-    ext==='webm'?'Achtung: Dieser Browser erzeugt WebM. LumaFusion braucht MP4 – nutze Safari am iPhone.':'Ohne Ton. Bildschirm währenddessen anlassen. Musik kannst du in LumaFusion darunterlegen.');
+  const ext=mimeA.includes('mp4')?'mp4':'webm';
+  addOut(`Fertiges Video (${L.length} Clips × ${secs} s)`,new Blob(chunks,{type:mimeA.split(';')[0]}),`monatsvideo-${month()}.${ext}`,
+    ext==='webm'?'Achtung: Dieser Browser erzeugt WebM. LumaFusion braucht MP4 – nutze Safari am iPhone.':(ctxA?'Mit Originalton der Videos. ':'Ohne Ton. ')+'Bildschirm währenddessen anlassen.');
 };
 </script>
 </body>

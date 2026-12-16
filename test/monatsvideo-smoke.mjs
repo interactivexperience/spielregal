@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 const FIX = process.env.FIX;
 const page_url = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../monatsvideo/index.html');
-const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--autoplay-policy=no-user-gesture-required'] });
 const p = await b.newPage();
 const reqs = [], errs = [];
 p.on('request', r => { if (!/^(file|blob|data):/.test(r.url())) reqs.push(r.url()); });
