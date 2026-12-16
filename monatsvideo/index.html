@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Datenschutz: Diese Policy verbietet JEDE Netzwerkverbindung (kein fetch, kein Bild/Skript/Font von außen).
+     Erlaubt sind nur lokale blob:-URLs für Vorschau und Download. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:">
+<title>Monatsvideo-Helfer</title>
+<style>
+:root{--bg:#f5f1ea;--card:#fff;--ink:#1d1b19;--mute:#7a736b;--acc:#e2502f;--ok:#2f7d4f;--warn:#b7791f;--line:#e4ded4}
+@media(prefers-color-scheme:dark){:root{--bg:#171513;--card:#23201d;--ink:#f1ece4;--mute:#a39b90;--line:#37322c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.priv{font-size:13px;color:var(--ok);display:flex;gap:6px;align-items:flex-start}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:12px 18px;background:var(--acc);color:#fff;cursor:pointer;display:inline-block}
+button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.4}
+input[type=file]{display:none}
+label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+select,input[type=number],input[type=date]{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.row{display:grid;grid-template-columns:20px 54px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row.off{opacity:.38}
+.th{width:54px;height:72px;border-radius:8px;background:var(--line);object-fit:cover}
+.lab{font-weight:700;letter-spacing:.04em}
+.src{font-size:12px;margin-left:6px}.src.ok{color:var(--ok)}.src.w{color:var(--warn)}
+.nm{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+progress{width:100%;height:8px;margin-top:10px}
+.out{border-top:1px solid var(--line);padding:12px 0}
+.note{font-size:13px;color:var(--mute)}
+details{font-size:14px}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Monatsvideo-Helfer</h1>
+<div class="priv">🔒 <span>Alles läuft nur auf diesem Gerät. Nichts wird hochgeladen, nichts gespeichert, kein Tracking. Die Seite darf technisch keine Verbindung ins Internet aufbauen.</span></div>
+
+<section class="card">
+  <h2>1 · Fotos &amp; Videos wählen</h2>
+  <label class="btn" for="pick">Dateien auswählen …</label>
+  <input id="pick" type="file" accept="image/*,video/*" multiple>
+  <p class="note">Gelesen werden nur Aufnahmedatum (Foto-Metadaten bzw. Video-Metadaten), Dateiname und Vorschaubild – lokal. Der Inhalt wird nicht analysiert.</p>
+</section>
+
+<section class="card" id="listCard" hidden>
+  <h2>2 · Reihenfolge prüfen</h2>
+  <label class="f" for="month">Monat</label>
+  <select id="month"></select>
+  <span class="note" id="count"></span>
+  <div id="list"></div>
+  <p class="note">⚠ = Datum nur aus der Dateiinfo geraten – bitte prüfen. Das Datum lässt sich pro Zeile ändern.</p>
+</section>
+
+<section class="card" id="styleCard" hidden>
+  <h2>3 · Datums-Look</h2>
+  <div class="grid2">
+    <div><label class="f" for="fmt">Schreibweise</label>
+      <select id="fmt"><option value="a">DEZ 3</option><option value="b">3 DEZ</option><option value="c">3.12.</option></select></div>
+    <div><label class="f" for="pos">Position</label>
+      <select id="pos"><option value="bl">unten links</option><option value="br">unten rechts</option><option value="tl">oben links</option></select></div>
+    <div><label class="f" for="ratio">Format</label>
+      <select id="ratio"><option value="1080x1920">Hochformat 9:16</option><option value="1920x1080">Quer 16:9</option><option value="1080x1080">Quadrat 1:1</option></select></div>
+    <div><label class="f" for="secs">Sekunden pro Clip</label>
+      <input id="secs" type="number" min="0.5" max="5" step="0.5" value="1"></div>
+  </div>
+  <label class="f" for="size">Schriftgröße</label>
+  <input id="size" type="range" min="24" max="90" value="46" style="width:100%">
+</section>
+
+<section class="card" id="outCard" hidden>
+  <h2>4 · Für LumaFusion erzeugen</h2>
+  <button id="bPng">Datums-PNGs (ZIP)</button>
+  <button id="bVid" class="sec">Overlay-Video</button>
+  <button id="bTxt" class="sec">Reihenfolge-Liste</button>
+  <progress id="prog" max="1" value="0" hidden></progress>
+  <div id="outs"></div>
+  <details style="margin-top:12px"><summary>So geht's in LumaFusion</summary>
+    <ol>
+      <li>Neues Projekt im gewählten Format, 30 fps.</li>
+      <li>Fotos/Videos in der Reihenfolge der Liste auf Spur 1 legen; jeden Clip auf die gewählte Länge kürzen (Fotos: Standarddauer in den LumaFusion-Einstellungen).</li>
+      <li><b>Variante PNG:</b> ZIP in der Dateien-App entpacken, alle PNGs in LumaFusion importieren, in einem Rutsch auf Spur 2 legen – sie liegen direkt hintereinander und passen zu den Clips.</li>
+      <li><b>Variante Video:</b> Overlay-Video auf Spur 2, schwarzer Hintergrund per Mischmodus „Bildschirm“ (Screen) ausblenden, sofern deine LumaFusion-Version Mischmodi anbietet (ungetestet).</li>
+      <li>Das Projekt danach als Vorlage duplizieren, nächsten Monat Medien tauschen.</li>
+    </ol>
+  </details>
+</section>
+</main>
+
+<script>
+'use strict';
+const MON=['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ'];
+const MONL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+let items=[],nextId=1,monthKey='';
+
+/* ---------- Datum aus Metadaten (nur Header-Bytes) ---------- */
+function parseTiff(v,base){
+  const le=v.getUint16(base)===0x4949;
+  const u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);
+  const find=(ifd,tag)=>{const n=u16(ifd);for(let i=0;i<n;i++){const e=ifd+2+i*12;if(u16(e)===tag)return e;}return null;};
+  const str=e=>{const n=u32(e+4);const p=n>4?base+u32(e+8):e+8;let s='';for(let i=0;i<n-1;i++)s+=String.fromCharCode(v.getUint8(p+i));return s;};
+  const ifd0=base+u32(base+4);
+  let e=null;
+  const ex=find(ifd0,0x8769);
+  if(ex){const exIfd=base+u32(ex+8);e=find(exIfd,0x9003)||find(exIfd,0x9004);}
+  if(!e)e=find(ifd0,0x0132);
+  if(!e)return null;
+  const m=/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(str(e));
+  return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):null;
+}
+async function exifDate(file){
+  try{
+    const v=new DataView(await file.slice(0,262144).arrayBuffer());
+    if(v.getUint16(0)!==0xFFD8)return null;
+    let o=2;
+    while(o+4<v.byteLength&&v.getUint8(o)===0xFF){
+      const mk=v.getUint8(o+1),len=v.getUint16(o+2);
+      if(mk===0xE1&&v.getUint32(o+4)===0x45786966)return parseTiff(v,o+10);
+      if(mk===0xDA)break;
+      o+=2+len;
+    }
+  }catch(e){}
+  return null;
+}
+async function videoDate(file){
+  try{
+    let o=0;
+    for(let n=0;n<64&&o+8<=file.size;n++){
+      const h=new DataView(await file.slice(o,o+16).arrayBuffer());
+      let sz=h.getUint32(0),hdr=8;
+      const type=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
+      if(sz===1){sz=Number(h.getBigUint64(8));hdr=16;}else if(sz===0)sz=file.size-o;
+      if(sz<hdr)return null;
+      if(type==='moov'){
+        const b=new DataView(await file.slice(o+hdr,Math.min(o+sz,o+hdr+8192)).arrayBuffer());
+        let p=0;
+        while(p+8<=b.byteLength){
+          const s=b.getUint32(p);
+          const t=String.fromCharCode(b.getUint8(p+4),b.getUint8(p+5),b.getUint8(p+6),b.getUint8(p+7));
+          if(t==='mvhd'){
+            const ver=b.getUint8(p+8);
+            const ct=ver===1?Number(b.getBigUint64(p+12)):b.getUint32(p+12);
+            const unix=ct-2082844800;
+            return unix>0?new Date(unix*1000):null;
+          }
+          if(s<8)break;
+          p+=s;
+        }
+        return null;
+      }
+      o+=sz;
+    }
+  }catch(e){}
+  return null;
+}
+async function readDate(file){
+  const isVid=file.type.startsWith('video/')||/\.(mov|mp4|m4v)$/i.test(file.name);
+  const d=isVid?await videoDate(file):(/jpe?g$/i.test(file.name)||file.type==='image/jpeg')?await exifDate(file):null;
+  if(d&&!isNaN(d))return{ts:+d,src:'meta'};
+  return{ts:file.lastModified,src:'file'};
+}
+
+/* ---------- Liste ---------- */
+function dateOf(it){return new Date(it.ts);}
+function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function fmtLabel(d,f){
+  const day=d.getDate(),m=d.getMonth();
+  return f==='b'?`${day} ${MON[m]}`:f==='c'?`${day}.${m+1}.`:`${MON[m]} ${day}`;
+}
+function setMonthOptions(auto){
+  const counts={};items.forEach(i=>{const k=keyOf(dateOf(i));counts[k]=(counts[k]||0)+1;});
+  const keys=Object.keys(counts).sort();
+  if(auto)monthKey=keys.sort((a,b)=>counts[b]-counts[a]||(a<b?1:-1))[0]||'';
+  const sel=$('month');sel.innerHTML='';
+  Object.keys(counts).sort().forEach(k=>{
+    const [y,m]=k.split('-');const o=document.createElement('option');
+    o.value=k;o.textContent=`${MONL[m-1]} ${y} (${counts[k]})`;sel.appendChild(o);
+  });
+  sel.value=monthKey;
+}
+function applyMonth(){items.forEach(i=>{i.inc=keyOf(dateOf(i))===monthKey;});}
+function render(){
+  items.sort((a,b)=>a.ts-b.ts);
+  const L=$('list');L.innerHTML='';
+  const f=$('fmt').value;
+  items.forEach(it=>{
+    const d=dateOf(it);
+    const r=document.createElement('div');r.className='row'+(it.inc?'':' off');
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=it.inc;
+    cb.onchange=()=>{it.inc=cb.checked;render();};
+    const th=document.createElement(it.vid?'video':'img');th.className='th';
+    if(it.vid){th.muted=true;th.playsInline=true;th.preload='metadata';th.src=it.url+'#t=0.1';}else th.src=it.url;
+    const box=document.createElement('div');
+    const lab=document.createElement('span');lab.className='lab';lab.textContent=fmtLabel(d,f);
+    const sr=document.createElement('span');sr.className='src '+(it.src==='meta'?'ok':'w');sr.textContent=it.src==='meta'?'✓':'⚠';
+    const di=document.createElement('input');di.type='date';di.value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    di.onchange=()=>{const m=/(\d+)-(\d+)-(\d+)/.exec(di.value);if(!m)return;
+      const n=new Date(it.ts);n.setFullYear(+m[1],m[2]-1,+m[3]);it.ts=+n;it.src='meta';
+      setMonthOptions(false);render();};
+    const nm=document.createElement('div');nm.className='nm';nm.textContent=it.file.name;
+    const l1=document.createElement('div');l1.append(lab,sr);
+    box.append(l1,di,nm);
+    r.append(cb,th,box);L.appendChild(r);
+  });
+  const n=items.filter(i=>i.inc).length;
+  $('count').textContent=` · ${n} von ${items.length} Dateien dabei`;
+  ['bPng','bVid','bTxt'].forEach(id=>$(id).disabled=n===0);
+}
+$('pick').onchange=async e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  for(const file of files){
+    const {ts,src}=await readDate(file);
+    items.push({id:nextId++,file,ts,src,inc:true,vid:file.type.startsWith('video/')||/\.(mov|mp4|m4v)$/i.test(file.name),url:URL.createObjectURL(file)});
+  }
+  setMonthOptions(true);applyMonth();render();
+  ['listCard','styleCard','outCard'].forEach(id=>$(id).hidden=false);
+  e.target.value='';
+};
+$('month').onchange=e=>{monthKey=e.target.value;applyMonth();render();};
+$('fmt').onchange=render;
+
+/* ---------- Zeichnen ---------- */
+function dims(){const [w,h]=$('ratio').value.split('x').map(Number);return{W:w,H:h};}
+function drawLabel(x,W,H,text,shadow){
+  const k=Math.min(W,H)/1080,size=+$('size').value*k,m=64*k,bm=(H>W?150:90)*k;
+  const pos=$('pos').value;
+  x.font=`700 ${size}px -apple-system,"SF Pro Rounded",system-ui,sans-serif`;
+  x.textBaseline='alphabetic';x.fillStyle='#fff';
+  if(shadow){x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=8*k;x.shadowOffsetY=2*k;}
+  const tw=x.measureText(text).width;
+  const px=pos==='br'?W-m-tw:m;
+  const py=pos==='tl'?m+size:H-bm;
+  x.fillText(text,px,py);
+  x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+}
+function labels(){const f=$('fmt').value;return items.filter(i=>i.inc).map(i=>({text:fmtLabel(dateOf(i),f),it:i}));}
+
+/* ---------- ZIP (ohne Kompression, ohne Bibliothek) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return ~c>>>0;};
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),len=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+    lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,len,true);lh.setUint32(22,len,true);lh.setUint16(26,nm.length,true);
+    parts.push(lh,nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);
+    ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,len,true);ch.setUint32(24,len,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(ch,nm);off+=30+nm.length+len;
+  }
+  const cs=cen.reduce((s,p)=>s+(p.byteLength??p.length),0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cen,end],{type:'application/zip'});
+}
+
+/* ---------- Ausgabe ---------- */
+function addOut(title,blob,name,extra){
+  const d=document.createElement('div');d.className='out';
+  const b=document.createElement('button');b.textContent='Sichern / Teilen';b.onclick=()=>save(blob,name);
+  const t=document.createElement('div');t.innerHTML='<b></b> <span class="note"></span>';
+  t.firstChild.textContent=title;t.lastChild.textContent=`${name} · ${Math.max(1,Math.round(blob.size/1024))} KB`;
+  d.append(t,b);
+  if(extra){const p=document.createElement('p');p.className='note';p.textContent=extra;d.append(p);}
+  $('outs').prepend(d);
+}
+async function save(blob,name){
+  const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});return;}catch(e){if(e.name==='AbortError')return;}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+const month=()=>monthKey||'monat';
+$('bTxt').onclick=()=>{
+  const L=labels();
+  const txt=L.map((l,i)=>`${pad(i+1)} · ${l.text} · ${l.it.file.name} (${l.it.vid?'Video':'Foto'})`).join('\n')+'\n';
+  addOut('Reihenfolge-Liste',new Blob([txt],{type:'text/plain'}),`reihenfolge-${month()}.txt`);
+};
+$('bPng').onclick=async()=>{
+  const L=labels(),{W,H}=dims(),enc=[];
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  for(let i=0;i<L.length;i++){
+    x.clearRect(0,0,W,H);drawLabel(x,W,H,L[i].text,true);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    enc.push({name:`${pad(i+1)}_${L[i].text.replace(/[^\wÄÖÜäöüß]+/g,'-')}.png`,data:new Uint8Array(await blob.arrayBuffer())});
+  }
+  addOut(`${L.length} Datums-PNGs (transparent)`,makeZip(enc),`datum-pngs-${month()}.zip`);
+};
+$('bVid').onclick=async()=>{
+  const L=labels(),{W,H}=dims(),secs=Math.max(.5,+$('secs').value||1);
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+  const mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime){alert('Dieser Browser kann kein Video erzeugen – bitte die PNG-Variante nehmen.');return;}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:3e6});
+  const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const stopped=new Promise(r=>rec.onstop=r);
+  const bs=['bPng','bVid','bTxt'].map($);bs.forEach(b=>b.disabled=true);
+  $('prog').hidden=false;
+  rec.start(1000);
+  const total=L.length*secs*1000+300,t0=performance.now();let tick=0;
+  await new Promise(done=>{(function f(){
+    const el=performance.now()-t0,i=Math.min(L.length-1,Math.floor(el/(secs*1000)));
+    x.fillStyle='#000';x.fillRect(0,0,W,H);drawLabel(x,W,H,L[i].text,false);
+    x.fillStyle=(tick++&1)?'#010101':'#000';x.fillRect(0,0,2,2);   // zwingt den Encoder zu gleichmäßigen Frames
+    $('prog').value=Math.min(1,el/total);
+    el>=total?done():requestAnimationFrame(f);
+  })();});
+  rec.stop();await stopped;
+  $('prog').hidden=true;bs.forEach(b=>b.disabled=false);render();
+  const ext=mime.includes('mp4')?'mp4':'webm';
+  addOut(`Overlay-Video (${L.length} × ${secs} s)`,new Blob(chunks,{type:mime.split(';')[0]}),`datum-overlay-${month()}.${ext}`,
+    ext==='webm'?'Achtung: Dieser Browser erzeugt WebM. LumaFusion braucht MP4 – nutze Safari am iPhone oder die PNG-Variante.':'Tab während der Aufnahme geöffnet lassen. Zeitgenauigkeit: ±1 Frame pro Wechsel – bei Zweifel PNG-Variante nehmen.');
+};
+</script>
+</body>
+</html>
