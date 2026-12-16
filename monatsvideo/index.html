@@ -61,6 +61,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:600}
   <h2>1 · Fotos &amp; Videos wählen</h2>
   <label class="btn" for="pick">Dateien auswählen …</label>
   <input id="pick" type="file" accept="image/*,video/*" multiple>
+  <p class="note" id="pickS" aria-live="polite"></p>
   <p class="note">Gelesen werden nur Aufnahmedatum (Foto-Metadaten bzw. Video-Metadaten), Dateiname und Vorschaubild – lokal. Der Inhalt wird nicht analysiert.</p>
 </section>
 
@@ -235,14 +236,23 @@ function render(){
   ['bFin','bPng','bVid','bTxt'].forEach(id=>$(id).disabled=n===0);
 }
 $('pick').onchange=async e=>{
-  const files=[...e.target.files];if(!files.length)return;
-  for(const file of files){
-    const {ts,src}=await readDate(file);
-    items.push({id:nextId++,file,ts,src,inc:true,start:0,cap:'',vid:file.type.startsWith('video/')||/\.(mov|mp4|m4v)$/i.test(file.name),url:URL.createObjectURL(file)});
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length)return;
+  const S=$('pickS'),bad=[];let ok=0;
+  for(let i=0;i<files.length;i++){
+    const file=files[i];
+    S.textContent=`Lese Datei ${i+1} von ${files.length} …`;
+    try{
+      const {ts,src}=await readDate(file);
+      items.push({id:nextId++,file,ts,src,inc:true,start:0,cap:'',vid:file.type.startsWith('video/')||/\.(mov|mp4|m4v)$/i.test(file.name),url:URL.createObjectURL(file)});
+      ok++;
+    }catch(err){bad.push(file.name||'Datei '+(i+1));}
+    if(i%5===4)await new Promise(r=>setTimeout(r));   // Oberfläche atmen lassen
   }
+  S.textContent=`${ok} von ${files.length} Dateien übernommen.`+(bad.length?` Nicht lesbar: ${bad.slice(0,5).join(', ')}${bad.length>5?' …':''}`:'');
+  if(!items.length)return;
   setMonthOptions(true);applyMonth();render();
   ['listCard','styleCard','outCard'].forEach(id=>$(id).hidden=false);
-  e.target.value='';
 };
 $('month').onchange=e=>{monthKey=e.target.value;applyMonth();render();};
 $('fmt').onchange=render;
